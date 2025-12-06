@@ -1,0 +1,3974 @@
++ [[ -z x25519 ]]
++ [[ -z rsa ]]
++ [[ -z 60 ]]
++ WARMUP_CONNECTIONS=15
++ echo '🔥 WARM-UP: First 15 connections will be excluded from final statistics'
++ ENABLE_FLAMEGRAPH=false
+🔥 WARM-UP: First 15 connections will be excluded from final statistics
++ '[' false = false ']'
+⚡ FLAMEGRAPH DISABLED: Using eBPF for kernel tracing (faster & more accurate)
+   To enable flamegraph: export ENABLE_FLAMEGRAPH=true
++ echo '⚡ FLAMEGRAPH DISABLED: Using eBPF for kernel tracing (faster & more accurate)'
++ echo '   To enable flamegraph: export ENABLE_FLAMEGRAPH=true'
++ DEFAULT_MTU=1500
++ PORT=eth0
++ MTU_VALUE=1500
++ NETEM_PARAMS=
++ [[ ! -z '' ]]
++ echo '[CLIENT] No custom network config - using default MTU'
+[CLIENT] No custom network config - using default MTU
+[CLIENT] Setting MTU to 1500 on interface eth0 (KEM=x25519, SIG=rsa)
++ echo '[CLIENT] Setting MTU to 1500 on interface eth0 (KEM=x25519, SIG=rsa)'
++ ip link set dev eth0 mtu 1500
+++ ip link show eth0
+++ grep -oP 'mtu \K\d+'
++ ACTUAL_MTU=1500
++ echo '[CLIENT] ✓ MTU verified: 1500 (requested: 1500)'
+[CLIENT] ✓ MTU verified: 1500 (requested: 1500)
++ [[ 1500 != \1\5\0\0 ]]
++ [[ ! -z '' ]]
+++ dig +short server
++ SERVER_IP=172.19.0.2
+++ date +%F_%T
++ DATETIME=2025-12-05_10:49:42
++ CA_DIR=/opt/shared
++ cd /opt/openssl
++ echo 'Running /opt/measurement-openssl-client.sh with SIG_ALG=rsa and KEM_ALG=x25519'
++ echo '🔍 VERIFYING ALGORITHM COMBINATION: KEM=x25519 + SIG=rsa'
+Running /opt/measurement-openssl-client.sh with SIG_ALG=rsa and KEM_ALG=x25519
+🔍 VERIFYING ALGORITHM COMBINATION: KEM=x25519 + SIG=rsa
++ '[' False = True ']'
++ TCPDUMP_PID=17
++ echo '{"tc": "", "kem_alg": "x25519", "sig_alg": "rsa"}'
++ bash -c 'tcpdump -w /out/latencies-post_run004.pcap src host 172.19.0.2 and src port 4433'
++ mkdir -p /out/benchmarks
++ export OPENSSL_BENCHMARK_OUTPUT_FILE=/out/benchmarks/client_crypto_bench_run004.json
++ OPENSSL_BENCHMARK_OUTPUT_FILE=/out/benchmarks/client_crypto_bench_run004.json
++ export OPENSSL_BENCHMARK_ENABLED=true
++ OPENSSL_BENCHMARK_ENABLED=true
++ echo 'Benchmark data will be written to: /out/benchmarks/client_crypto_bench_run004.json'
++ sleep 5
+Benchmark data will be written to: /out/benchmarks/client_crypto_bench_run004.json
+tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
++ echo '⏳ Waiting for server to generate client certificates...'
++ MAX_WAIT=30
++ waited=0
++ '[' 0 -lt 30 ']'
++ '[' -f /opt/shared/client.key ']'
+⏳ Waiting for server to generate client certificates...
++ '[' -f /opt/shared/client.crt ']'
+✅ Client certificates found after 0s
++ echo '✅ Client certificates found after 0s'
++ break
++ '[' '!' -f /opt/shared/client.key ']'
++ '[' '!' -f /opt/shared/client.crt ']'
++ cp /opt/shared/client.key /out/client_run004.key
++ cp /opt/shared/client.crt /out/client_run004.crt
++ echo 'Creating RDTSC CPU cycle measurement utility...'
+Creating RDTSC CPU cycle measurement utility...
++ cat
++ gcc -O3 -march=native -o /out/rdtsc_util /out/rdtsc_util.c
++ RDTSC_AVAILABLE=true
++ '[' true = true ']'
++ echo 'RDTSC counter compiled successfully'
++ /out/rdtsc_util --test
+RDTSC counter compiled successfully
+RDTSC Test: cycles=3627886, expected≈3274989, freq=3274989056Hz
+++ /out/rdtsc_util --freq
++ CPU_FREQ=3400068096
++ echo 'Detected CPU frequency: 3400068096 Hz'
+Detected CPU frequency: 3400068096 Hz
++ command -v perf_5.10
++ PERF_BIN=perf_5.10
++ '[' -n perf_5.10 ']'
+Using perf for flame graphs: perf_5.10
+Using s_client loop with RDTSC for algorithm: x25519
++ echo 'Using perf for flame graphs: perf_5.10'
++ echo 'Using s_client loop with RDTSC for algorithm: x25519'
++ bash -c '
+        set +e
+        trap '\''echo TRAP: Error at line $LINENO >> /out/opensslclient_run004.stdout'\'' ERR
+        RUN=004
+        SERVER_IP=172.19.0.2
+        OPENSSL=$OPENSSL
+        KEM_ALG=x25519
+        SIG_ALG=rsa
+        CA_DIR=/opt/shared
+        RDTSC_AVAILABLE=true
+        CPU_FREQ=3400068096
+        WARMUP_CONNECTIONS=15
+        MTU_VALUE=1500
+        NETEM_TC='\'''\''
+        start_time=$(date +%s)
+        end_time=$((start_time + 60))
+        connection_count=0
+        warmup_count=0
+        total_bytes=0
+        total_tls_handshake_bytes=0
+        tls_handshake_bytes=0
+        total_energy=0
+        total_cycles=0
+        
+        # **OPTIMIZED: Single memory measurement at start**
+        initial_memory=$(ps -o pid,vsz,rss,comm -p $$ | tail -1 | awk '\''{print $3}'\'')
+        
+        echo '\''Collecting connection statistics for 60 seconds'\'' > /out/opensslclient_run004.stdout
+        echo '\''Algorithm Verified: KEM=$KEM_ALG + SIG=$SIG_ALG (RDTSC per-connection measurement)'\'' >> /out/opensslclient_run004.stdout
+        echo '\''CPU Frequency: 3400068096 Hz'\'' >> /out/opensslclient_run004.stdout
+        echo '\''Warm-up Phase: First $WARMUP_CONNECTIONS connections excluded from statistics'\'' >> /out/opensslclient_run004.stdout
+        echo '\'''\'' >> /out/opensslclient_run004.stdout
+        
+        while [ $(date +%s) -lt $end_time ]; do
+            # **RDTSC START** - Hardware timestamp before connection
+            if [ "$RDTSC_AVAILABLE" = "true" ]; then
+                start_cycles=$(/out/rdtsc_util start)
+            fi
+            
+            # Energy monitoring start
+            energy_start=$(cat /sys/class/powercap/intel-rapl:0/energy_uj 2>/dev/null || echo 0)
+
+            # **ALGORITHM VERIFICATION: Use specified KEM+SIG combination (FAST)**
+            # Note: CPU affinity is now handled by docker-compose cpuset, not taskset
+            raw_output=$(echo '\''GET / HTTP/1.0\r\n\r\n'\'' | ${OPENSSL} s_client -connect $SERVER_IP:4433 -groups $KEM_ALG -verify 1 -CAfile $CA_DIR/CA.crt -key /out/client_run${RUN}.key -cert /out/client_run${RUN}.crt 2>> /out/opensslclient_run${RUN}.stderr | tee -a /out/opensslclient_run${RUN}.log)
+
+            # **RDTSC END** - Hardware timestamp after connection
+            if [ "$RDTSC_AVAILABLE" = "true" ]; then
+                connection_cycles=$(/out/rdtsc_util diff $start_cycles)
+            else
+                # Fallback: Time-based estimation
+                connection_time_us=40000  # Estimate ~40ms per PQ connection
+                connection_cycles=$(echo "scale=0; $connection_time_us * $CPU_FREQ / 1000000" | bc -l)
+            fi
+
+            # Energy monitoring end
+            energy_end=$(cat /sys/class/powercap/intel-rapl:0/energy_uj 2>/dev/null || echo 0)
+
+            if [ "$energy_end" -ge "$energy_start" ]; then
+                energy_diff=$((energy_end - energy_start))
+            else
+                # Counter has wrapped around
+                energy_diff=$((262143328850 - energy_start + energy_end))
+            fi
+            
+            result=$(echo "$raw_output" | wc -c)
+
+            if [ $? -eq 0 ] && [ $result -gt 0 ]; then
+                total_connection_count=$((connection_count + warmup_count + 1))
+                
+                # ** REQUIREMENT: Warm-up phase handling with flamegraph on 15th warmup**
+                if [ $warmup_count -lt $WARMUP_CONNECTIONS ]; then
+                    warmup_count=$((warmup_count + 1))
+                    
+                    # **FLAMEGRAPH CAPTURE on 15th (last) warmup connection**
+                    if [ $warmup_count -eq $WARMUP_CONNECTIONS ] && [ false = true ]; then
+                        echo "🔥 WARM-UP [$warmup_count/$WARMUP_CONNECTIONS]: CAPTURING FLAMEGRAPH for this connection..." >> /out/opensslclient_run004.stdout
+                        
+                        # Create a temporary script for perf to profile with proper variable expansion
+                        cat > /tmp/perf_connection.sh << PERFSCRIPT
+#!/bin/bash
+echo '\''GET / HTTP/1.0\r\n\r\n'\'' | ${OPENSSL} s_client -connect $SERVER_IP:4433 -groups $KEM_ALG -verify 1 -CAfile $CA_DIR/CA.crt -key /out/client_run${RUN}.key -cert /out/client_run${RUN}.crt 2>/dev/null >/dev/null
+PERFSCRIPT
+                        chmod +x /tmp/perf_connection.sh
+                        
+                        # Run perf record with KERNEL + USER-SPACE stacks
+                        # -a = system-wide (captures kernel functions like tcp_sendmsg, netem_*)
+                        # -g = call-graph for stack traces
+                        # --call-graph dwarf = better symbol resolution for user-space
+                        perf_5.10 record -a -g -F 999 --call-graph dwarf,8192 -o /out/warmup_flamegraph_run004.data /tmp/perf_connection.sh 2>/dev/null || true
+                        
+                        # **AUTOMATIC FLAMEGRAPH GENERATION (includes kernel functions)**
+                        if command -v perf_5.10 >/dev/null 2>&1; then
+                            # Generate perf script output
+                            perf_5.10 script -i /out/warmup_flamegraph_run004.data > /out/warmup_flamegraph_run004.perf 2>/dev/null || true
+                            echo "📊 Flamegraph data saved: /out/warmup_flamegraph_run004.data" >> /out/opensslclient_run004.stdout
+                            echo "📊 Perf script output: /out/warmup_flamegraph_run004.perf" >> /out/opensslclient_run004.stdout
+                            
+                            # Try to generate flamegraph SVG automatically
+                            if command -v flamegraph.pl >/dev/null 2>&1; then
+                                perf_5.10 script -i /out/warmup_flamegraph_run004.data | stackcollapse-perf.pl | flamegraph.pl > /out/warmup_flamegraph_run004.svg 2>/dev/null
+                                echo "🔥 Flamegraph SVG generated: /out/warmup_flamegraph_run004.svg" >> /out/opensslclient_run004.stdout
+                            elif command -v inferno-flamegraph >/dev/null 2>&1; then
+                                perf_5.10 script -i /out/warmup_flamegraph_run004.data | inferno-collapse-perf | inferno-flamegraph > /out/warmup_flamegraph_run004.svg 2>/dev/null
+                                echo "� Flamegraph SVG generated (inferno): /out/warmup_flamegraph_run004.svg" >> /out/opensslclient_run004.stdout
+                            else
+                                # Generate using Python if available (fallback)
+                                python3 << '\''PYEOF'\'' > /out/warmup_flamegraph_run004.svg 2>/dev/null || echo "⚠️  No flamegraph tool found. Install flamegraph.pl or inferno-flamegraph" >> /out/opensslclient_run004.stdout
+import sys
+import re
+from collections import defaultdict
+
+# Simple flamegraph generator in Python
+stacks = defaultdict(int)
+with open('\''/out/warmup_flamegraph_run004.perf'\'', '\''r'\'') as f:
+    current_stack = []
+    for line in f:
+        line = line.strip()
+        if not line or line.startswith('\''#'\''):
+            continue
+        if re.match(r'\''^[0-9a-f]+'\'', line):
+            # Stack frame line
+            parts = line.split()
+            if len(parts) >= 2:
+                func = parts[1]
+                current_stack.append(func)
+        elif current_stack:
+            # End of stack
+            stack_str = '\'';'\''.join(reversed(current_stack))
+            stacks[stack_str] += 1
+            current_stack = []
+
+# Generate simple SVG
+print('\''<?xml version="1.0" standalone="no"?>'\'')
+print('\''<svg version="1.1" width="1200" height="600" xmlns="http://www.w3.org/2000/svg">'\'')
+print('\''<text x="10" y="20" font-family="monospace">Flamegraph - Warmup Connection 15</text>'\'')
+y = 40
+for stack, count in sorted(stacks.items(), key=lambda x: x[1], reverse=True)[:50]:
+    width = min(count * 10, 1180)
+    print(f'\''<rect x="10" y="{y}" width="{width}" height="10" fill="orange"/>'\'')
+    print(f'\''<text x="15" y="{y+9}" font-family="monospace" font-size="9">{stack[:100]} ({count})</text>'\'')
+    y += 12
+print('\''</svg>'\'')
+PYEOF
+                                if [ -f /out/warmup_flamegraph_run004.svg ]; then
+                                    echo "🔥 Flamegraph SVG generated (Python fallback): /out/warmup_flamegraph_run004.svg" >> /out/opensslclient_run004.stdout
+                                fi
+                            fi
+                        fi
+                        
+                        echo "🔥 WARM-UP [$warmup_count/$WARMUP_CONNECTIONS]: Energy: ${energy_diff} uJ, CPU cycles: ${connection_cycles} cycles [EXCLUDED + FLAMEGRAPH CAPTURED]" >> /out/opensslclient_run004.stdout
+                    elif [ $warmup_count -eq $WARMUP_CONNECTIONS ]; then
+                        # Flamegraph disabled - just log warmup completion
+                        echo "⚡ WARM-UP [$warmup_count/$WARMUP_CONNECTIONS]: Energy: ${energy_diff} uJ, CPU cycles: ${connection_cycles} cycles [EXCLUDED - Flamegraph Disabled]" >> /out/opensslclient_run004.stdout
+                    else
+                        echo "🔥 WARM-UP [$warmup_count/$WARMUP_CONNECTIONS]: Energy: ${energy_diff} uJ, CPU cycles: ${connection_cycles} cycles [EXCLUDED]" >> /out/opensslclient_run004.stdout
+                    fi
+                else
+                    # **Count only post-warmup connections**
+                    connection_count=$((connection_count + 1))
+                    total_bytes=$((total_bytes + result))
+                    total_energy=$((total_energy + energy_diff))
+                    total_cycles=$((total_cycles + connection_cycles))
+                    
+                    
+                    # **TLS HANDSHAKE SIZE CALCULATION - PROTOCOL-LEVEL BYTES**
+                    # Sample every 50th connection to avoid overhead
+                    if [ $((connection_count % 50)) -eq 1 ] || [ $connection_count -eq 1 ]; then
+                        # Make a separate TLS connection with -msg to measure TLS record sizes
+                        tls_output=$(echo '\''Q'\'' | timeout 3s ${OPENSSL} s_client -connect ${SERVER_IP}:4433 -groups ${KEM_ALG} -verify 1 -CAfile ${CA_DIR}/CA.crt -key /out/client_run${RUN}.key -cert /out/client_run${RUN}.crt -msg 2>&1)
+                        
+                        # Parse TLS record lengths from -msg output (hex format: [length XXXX])
+                        tls_handshake_bytes=$(echo "$tls_output" | grep -oP '\''\[length [0-9a-fA-F]+\]'\'' | sed '\''s/\[length \([0-9a-fA-F]*\)\]/0x\1/'\'' | while read hex; do printf '\''%d\n'\'' "$hex" 2>/dev/null; done | awk '\''{sum+=$1} END {print int(sum)}'\'')
+                        
+                        # Fallback: try decimal format
+                        if [ -z "$tls_handshake_bytes" ] || [ "$tls_handshake_bytes" -eq 0 ] 2>/dev/null; then
+                            tls_handshake_bytes=$(echo "$tls_output" | grep -E '\''Handshake|ChangeCipherSpec|ApplicationData'\'' | grep -oP '\''length [0-9]+'\'' | awk '\''{sum+=$2} END {print int(sum)}'\'')
+                        fi
+                        [ -z "$tls_handshake_bytes" ] && tls_handshake_bytes=0
+                        
+                        if [ $tls_handshake_bytes -gt 0 ]; then
+                            echo "📊 TLS Sample [$connection_count]: ${tls_handshake_bytes} bytes" >> /out/opensslclient_run${RUN}.stdout
+                        fi
+                    fi
+                    
+                    # Add TLS bytes for this connection
+                    if [ $tls_handshake_bytes -gt 0 ]; then
+                        total_tls_handshake_bytes=$((total_tls_handshake_bytes + tls_handshake_bytes))
+                    fi
+                    
+                    # **LOG PER CONNECTION (FAST)**
+                    echo "Energy: ${energy_diff} uJ, CPU cycles: ${connection_cycles} cycles" >> /out/opensslclient_run004.stdout
+                fi
+            fi
+
+            touch ${CA_DIR}/client_session_done
+        done
+        
+        # **OPTIMIZED: Final memory measurement**
+        final_memory=$(ps -o pid,vsz,rss,comm -p $$ | tail -1 | awk '\''{print $3}'\'') || final_memory=0
+        memory_usage=$((final_memory > initial_memory ? final_memory - initial_memory : final_memory)) || memory_usage=0
+        
+        actual_time=$((($(date +%s) - start_time))) || actual_time=60
+        
+        # Calculate all metrics (assuming connection_count > 0)
+        # Use default values if calculations fail
+        connections_per_sec=$(echo "scale=2; $connection_count / $actual_time" | bc -l 2>/dev/null) || connections_per_sec=0
+        bytes_per_connection=$((total_bytes / (connection_count > 0 ? connection_count : 1))) 2>/dev/null || bytes_per_connection=0
+        energy_per_connection=$((total_energy / (connection_count > 0 ? connection_count : 1))) 2>/dev/null || energy_per_connection=0
+        tls_handshake_bytes_per_connection=$((total_tls_handshake_bytes / (connection_count > 0 ? connection_count : 1))) 2>/dev/null || tls_handshake_bytes_per_connection=0
+        cycles_per_connection=$((total_cycles / (connection_count > 0 ? connection_count : 1))) 2>/dev/null || cycles_per_connection=0
+        time_per_conn_us=$(echo "scale=3; $cycles_per_connection * 1000000 / $CPU_FREQ" | bc -l 2>/dev/null) || time_per_conn_us=0
+        
+        # Retransmission calculation
+        tls_network_bytes_per_connection=$tls_handshake_bytes_per_connection
+        total_tls_network_bytes=$total_tls_handshake_bytes
+        loss_percent=0
+        if echo "$NETEM_TC" | grep -qE '\''loss[[:space:]]+([0-9.]+)%'\''; then
+            loss_percent=$(echo "$NETEM_TC" | grep -oE '\''loss[[:space:]]+[0-9.]+'\'' | grep -oE '\''[0-9.]+'\'')
+            if [ -n "$loss_percent" ] && [ "$loss_percent" != "0" ]; then
+                tls_network_bytes_per_connection=$(echo "scale=0; $tls_handshake_bytes_per_connection * (100 + ($loss_percent * 100 / (100 - $loss_percent))) / 100" | bc -l 2>/dev/null) || tls_network_bytes_per_connection=$tls_handshake_bytes_per_connection
+                total_tls_network_bytes=$(echo "scale=0; $total_tls_handshake_bytes * (100 + ($loss_percent * 100 / (100 - $loss_percent))) / 100" | bc -l 2>/dev/null) || total_tls_network_bytes=$total_tls_handshake_bytes
+            fi
+        fi
+
+        echo '\'''\'' >> /out/opensslclient_run${RUN}.stdout
+        echo '\''=== FINAL RESULTS (POST-WARMUP CONNECTIONS ONLY) ==='\'' >> /out/opensslclient_run${RUN}.stdout
+        echo "Algorithm Verified: KEM=$KEM_ALG + SIG=$SIG_ALG ✅" >> /out/opensslclient_run${RUN}.stdout
+        echo "Warm-up connections excluded: $warmup_count" >> /out/opensslclient_run${RUN}.stdout
+        echo "Measured connections: $connection_count" >> /out/opensslclient_run${RUN}.stdout
+        echo "Total connections: $((connection_count + warmup_count))" >> /out/opensslclient_run${RUN}.stdout
+        echo '\'''\'' >> /out/opensslclient_run${RUN}.stdout
+        echo "$connection_count connections in ${actual_time}s; $connections_per_sec connections/user sec, bytes read $total_bytes" >> /out/opensslclient_run${RUN}.stdout
+        echo "$connection_count connections in $actual_time real seconds, $bytes_per_connection bytes read per connection" >> /out/opensslclient_run${RUN}.stdout
+        echo "Energy: ${total_energy} uJ total, ${energy_per_connection} uJ per connection" >> /out/opensslclient_run${RUN}.stdout
+        echo "TLS Handshake: ${total_tls_handshake_bytes} bytes total, ${tls_handshake_bytes_per_connection} bytes per connection" >> /out/opensslclient_run${RUN}.stdout
+        echo "TLS Network Bytes: ${total_tls_network_bytes} bytes total, ${tls_network_bytes_per_connection} bytes per connection (includes retransmissions)" >> /out/opensslclient_run${RUN}.stdout
+        echo "RDTSC-CPU-CYCLES: ${total_cycles} total, ${cycles_per_connection} per connection (≈${time_per_conn_us}μs)" >> /out/opensslclient_run${RUN}.stdout
+        echo "Memory Usage: ${memory_usage} KB total for process" >> /out/opensslclient_run${RUN}.stdout
+        echo "Performance Summary: $connection_count connections, ${connections_per_sec} conn/sec, ${energy_per_connection} uJ/conn, ${cycles_per_connection} cycles/conn" >> /out/opensslclient_run${RUN}.stdout
+        
+        # ============================================================
+        # **REFERENCE: s_time Benchmark (COMMENTED - Kept for Historical Reference)**
+        # ============================================================
+        # The s_time utility was previously used for TLS performance benchmarking
+        # but is NOT used in the current implementation because it doesn'\''t support:
+        # 
+        # 1. Per-connection RDTSC cycle measurements (only aggregate throughput)
+        # 2. Warm-up phase exclusion (first connections pollute measurements)
+        # 3. mTLS client certificate authentication (-key/-cert flags not supported)
+        # 4. Custom KEM algorithm specification via -groups parameter
+        # 5. CPU core isolation (taskset doesn'\''t help - s_time spawns children)
+        # 6. Energy per-connection measurement
+        # 7. TLS handshake byte size tracking
+        # 
+        # Historical s_time command for reference:
+        # --------------------------------------------------------
+        # echo '\''=== s_time TLS Performance Benchmark ==='\'' >> /out/opensslclient_run004.stdout
+        # taskset -c 1 ${OPENSSL} s_time \
+        #     -connect $SERVER_IP:4433 \
+        #     -new \
+        #     -time 60 \
+        #     -verify 1 \
+        #     -CAfile $CA_DIR/CA.crt \
+        #     >> /out/opensslclient_run004.stdout 2>&1 || {
+        #         echo "WARNING: s_time failed" >> /out/opensslclient_run004.stdout
+        #     }
+        # --------------------------------------------------------
+        # 
+        # The current s_client loop with RDTSC provides:
+        # - Accurate per-connection CPU cycle measurements
+        # - Warm-up phase to exclude cache-cold measurements  
+        # - Full mTLS support with client certificates
+        # - Explicit KEM algorithm selection (-groups parameter)
+        # - CPU core pinning (taskset -c 1)
+        # - Energy measurements per connection
+        # - TLS handshake byte size tracking
+        # - Flamegraph profiling on 15th warmup connection
+        # ============================================================
+        '
++ echo 'Client finished measurements, signaling server to stop.'
++ touch /opt/shared/client_done
+Client finished measurements, signaling server to stop.
++ '[' False = True ']'
++ sleep 3
++ kill -2 17
++ '[' False = True ']'
++ '[' -f /opt/parse_openssl_benchmarks.py ']'
+35035 packets captured
+35035 packets received by filter
+0 packets dropped by kernel
++ '[' -f /out/opensslclient_run004.stderr ']'
++ echo 'Parsing benchmark data from client logs...'
++ python3 /opt/parse_openssl_benchmarks.py /out/opensslclient_run004.stderr /out/benchmarks/client_crypto_bench_run004.json client x25519
+Parsing benchmark data from client logs...
+✓ Wrote 2 benchmark entries to /out/benchmarks/client_crypto_bench_run004.json
+++ date
++ echo 'client finished sending Fri Dec  5 10:50:50 UTC 2025, results can be found at /out/results-openssl-x25519-rsa.txt'
+client finished sending Fri Dec  5 10:50:50 UTC 2025, results can be found at /out/results-openssl-x25519-rsa.txt
+
++ echo ''
++ echo '📊 MEASUREMENT COMPLETE:'
++ echo '✅ Warm-up Phase: First 15 connections excluded from statistics'
+📊 MEASUREMENT COMPLETE:
+✅ Warm-up Phase: First 15 connections excluded from statistics
++ echo '🔥 Flamegraph: Captured on 15th warmup connection (USER + KERNEL space)'
++ echo '   - Includes: OpenSSL crypto functions (user-space)'
+🔥 Flamegraph: Captured on 15th warmup connection (USER + KERNEL space)
++ echo '   - Includes: tcp_sendmsg, tcp_recvmsg, netem_*, qdisc_* (kernel)'
+   - Includes: OpenSSL crypto functions (user-space)
+   - Includes: tcp_sendmsg, tcp_recvmsg, netem_*, qdisc_* (kernel)
+   - Raw data: /out/warmup_flamegraph_run004.data
+   - Perf script: /out/warmup_flamegraph_run004.perf
++ echo '   - Raw data: /out/warmup_flamegraph_run004.data'
++ echo '   - Perf script: /out/warmup_flamegraph_run004.perf'
++ echo '   - SVG visualization: /out/warmup_flamegraph_run004.svg (auto-generated)'
+   - SVG visualization: /out/warmup_flamegraph_run004.svg (auto-generated)
+⚡ Unified Approach: Same s_client loop methodology for all algorithms (Classical/PQ/Hybrid)
+✅ Algorithm Verification: KEM=x25519 + SIG=rsa confirmed
+
++ echo '⚡ Unified Approach: Same s_client loop methodology for all algorithms (Classical/PQ/Hybrid)'
++ echo '✅ Algorithm Verification: KEM=x25519 + SIG=rsa confirmed'
++ echo ''
++ echo '📋 Main Results: /out/opensslclient_run004.stdout'
++ echo '📋 s_client Logs: /out/opensslclient_run004.log'
+📋 Main Results: /out/opensslclient_run004.stdout
+📋 s_client Logs: /out/opensslclient_run004.log
++ echo '📋 Error Logs: /out/opensslclient_run004.stderr'
++ echo '📋 Benchmark Data: /out/benchmarks/client_crypto_bench_run004.json'
+📋 Error Logs: /out/opensslclient_run004.stderr
+📋 Benchmark Data: /out/benchmarks/client_crypto_bench_run004.json
+📋 Network Capture: /out/latencies-post_run004.pcap
+
+� FLAMEGRAPH FILES:
+   📊 /out/warmup_flamegraph_run004.data (perf data)
+   📊 /out/warmup_flamegraph_run004.perf (perf script)
+   🎨 /out/warmup_flamegraph_run004.svg (interactive visualization)
+
++ echo '📋 Network Capture: /out/latencies-post_run004.pcap'
++ echo ''
++ echo '� FLAMEGRAPH FILES:'
++ echo '   📊 /out/warmup_flamegraph_run004.data (perf data)'
++ echo '   📊 /out/warmup_flamegraph_run004.perf (perf script)'
++ echo '   🎨 /out/warmup_flamegraph_run004.svg (interactive visualization)'
++ echo ''
++ echo '💡 Open the SVG file in a web browser to view the interactive flamegraph!'
+💡 Open the SVG file in a web browser to view the interactive flamegraph!
+✅ SCRIPT EXECUTION COMPLETE
++ echo '✅ SCRIPT EXECUTION COMPLETE'
+Populating host run log from container stdout file...
+Collecting connection statistics for 60 seconds
+Algorithm Verified: KEM=$KEM_ALG + SIG=$SIG_ALG (RDTSC per-connection measurement)
+CPU Frequency: 3400068096 Hz
+Warm-up Phase: First $WARMUP_CONNECTIONS connections excluded from statistics
+
+🔥 WARM-UP [1/15]: Energy: 727415 uJ, CPU cycles: 51136696 cycles [EXCLUDED]
+🔥 WARM-UP [2/15]: Energy: 582640 uJ, CPU cycles: 44457334 cycles [EXCLUDED]
+🔥 WARM-UP [3/15]: Energy: 569700 uJ, CPU cycles: 42829561 cycles [EXCLUDED]
+🔥 WARM-UP [4/15]: Energy: 578062 uJ, CPU cycles: 43336016 cycles [EXCLUDED]
+🔥 WARM-UP [5/15]: Energy: 594419 uJ, CPU cycles: 43671171 cycles [EXCLUDED]
+🔥 WARM-UP [6/15]: Energy: 538878 uJ, CPU cycles: 43697392 cycles [EXCLUDED]
+🔥 WARM-UP [7/15]: Energy: 542723 uJ, CPU cycles: 43412145 cycles [EXCLUDED]
+🔥 WARM-UP [8/15]: Energy: 588560 uJ, CPU cycles: 44121374 cycles [EXCLUDED]
+🔥 WARM-UP [9/15]: Energy: 568724 uJ, CPU cycles: 43720953 cycles [EXCLUDED]
+🔥 WARM-UP [10/15]: Energy: 577635 uJ, CPU cycles: 43505433 cycles [EXCLUDED]
+🔥 WARM-UP [11/15]: Energy: 590453 uJ, CPU cycles: 43044496 cycles [EXCLUDED]
+🔥 WARM-UP [12/15]: Energy: 540648 uJ, CPU cycles: 43452543 cycles [EXCLUDED]
+🔥 WARM-UP [13/15]: Energy: 543456 uJ, CPU cycles: 43785061 cycles [EXCLUDED]
+🔥 WARM-UP [14/15]: Energy: 571166 uJ, CPU cycles: 43347268 cycles [EXCLUDED]
+⚡ WARM-UP [15/15]: Energy: 589598 uJ, CPU cycles: 42636916 cycles [EXCLUDED - Flamegraph Disabled]
+📊 TLS Sample [1]: 4423 bytes
+Energy: 565245 uJ, CPU cycles: 43628134 cycles
+Energy: 582762 uJ, CPU cycles: 43312744 cycles
+Energy: 584227 uJ, CPU cycles: 44173482 cycles
+Energy: 585692 uJ, CPU cycles: 43783830 cycles
+Energy: 580199 uJ, CPU cycles: 44089827 cycles
+Energy: 582274 uJ, CPU cycles: 43897712 cycles
+Energy: 583372 uJ, CPU cycles: 43934005 cycles
+Energy: 573302 uJ, CPU cycles: 43638132 cycles
+Energy: 592894 uJ, CPU cycles: 43533464 cycles
+Energy: 536193 uJ, CPU cycles: 43541821 cycles
+Energy: 539793 uJ, CPU cycles: 43137376 cycles
+Energy: 577330 uJ, CPU cycles: 44138057 cycles
+Energy: 534362 uJ, CPU cycles: 43365284 cycles
+Energy: 546812 uJ, CPU cycles: 43640612 cycles
+Energy: 571776 uJ, CPU cycles: 43779418 cycles
+Energy: 580992 uJ, CPU cycles: 43572608 cycles
+Energy: 588865 uJ, CPU cycles: 45180658 cycles
+Energy: 541258 uJ, CPU cycles: 43608343 cycles
+Energy: 555419 uJ, CPU cycles: 43050877 cycles
+Energy: 541625 uJ, CPU cycles: 43405958 cycles
+Energy: 543516 uJ, CPU cycles: 43436651 cycles
+Energy: 589720 uJ, CPU cycles: 43756885 cycles
+Energy: 592162 uJ, CPU cycles: 44693933 cycles
+Energy: 553221 uJ, CPU cycles: 42563280 cycles
+Energy: 581114 uJ, CPU cycles: 42237471 cycles
+Energy: 539732 uJ, CPU cycles: 42514131 cycles
+Energy: 587157 uJ, CPU cycles: 44536648 cycles
+Energy: 662657 uJ, CPU cycles: 53025456 cycles
+Energy: 580137 uJ, CPU cycles: 43580468 cycles
+Energy: 574461 uJ, CPU cycles: 44139315 cycles
+Energy: 581786 uJ, CPU cycles: 43648758 cycles
+Energy: 581359 uJ, CPU cycles: 43951725 cycles
+Energy: 586424 uJ, CPU cycles: 43450753 cycles
+Energy: 577086 uJ, CPU cycles: 43769549 cycles
+Energy: 579528 uJ, CPU cycles: 43864341 cycles
+Energy: 576780 uJ, CPU cycles: 43767927 cycles
+Energy: 575071 uJ, CPU cycles: 43743018 cycles
+Energy: 584654 uJ, CPU cycles: 43414010 cycles
+Energy: 542479 uJ, CPU cycles: 43501800 cycles
+Energy: 590208 uJ, CPU cycles: 43781169 cycles
+Energy: 585936 uJ, CPU cycles: 43611863 cycles
+Energy: 586119 uJ, CPU cycles: 44004491 cycles
+Energy: 579772 uJ, CPU cycles: 43694205 cycles
+Energy: 576902 uJ, CPU cycles: 43456738 cycles
+Energy: 596495 uJ, CPU cycles: 44046374 cycles
+Energy: 573974 uJ, CPU cycles: 43899703 cycles
+Energy: 595030 uJ, CPU cycles: 43238205 cycles
+Energy: 588011 uJ, CPU cycles: 43536525 cycles
+Energy: 597410 uJ, CPU cycles: 44574758 cycles
+Energy: 588805 uJ, CPU cycles: 44178441 cycles
+📊 TLS Sample [51]: 4423 bytes
+Energy: 575377 uJ, CPU cycles: 43635508 cycles
+Energy: 582701 uJ, CPU cycles: 44306000 cycles
+Energy: 529662 uJ, CPU cycles: 43834050 cycles
+Energy: 548338 uJ, CPU cycles: 42953975 cycles
+Energy: 575071 uJ, CPU cycles: 43781566 cycles
+Energy: 604490 uJ, CPU cycles: 43961150 cycles
+Energy: 624510 uJ, CPU cycles: 45799076 cycles
+Energy: 589659 uJ, CPU cycles: 44089666 cycles
+Energy: 588743 uJ, CPU cycles: 43643889 cycles
+Energy: 569944 uJ, CPU cycles: 43817297 cycles
+Energy: 570616 uJ, CPU cycles: 43915112 cycles
+Energy: 575926 uJ, CPU cycles: 43886649 cycles
+Energy: 534362 uJ, CPU cycles: 42554157 cycles
+Energy: 541685 uJ, CPU cycles: 43884203 cycles
+Energy: 631346 uJ, CPU cycles: 44200590 cycles
+Energy: 573485 uJ, CPU cycles: 43190885 cycles
+Energy: 578612 uJ, CPU cycles: 43714017 cycles
+Energy: 533507 uJ, CPU cycles: 43871765 cycles
+Energy: 559202 uJ, CPU cycles: 43415816 cycles
+Energy: 577758 uJ, CPU cycles: 43523951 cycles
+Energy: 587523 uJ, CPU cycles: 43157208 cycles
+Energy: 581297 uJ, CPU cycles: 43956316 cycles
+Energy: 538756 uJ, CPU cycles: 42451329 cycles
+Energy: 573729 uJ, CPU cycles: 44535464 cycles
+Energy: 589964 uJ, CPU cycles: 44125444 cycles
+Energy: 574157 uJ, CPU cycles: 43396184 cycles
+Energy: 593748 uJ, CPU cycles: 44293996 cycles
+Energy: 584715 uJ, CPU cycles: 44364192 cycles
+Energy: 635313 uJ, CPU cycles: 46958445 cycles
+Energy: 581603 uJ, CPU cycles: 45123366 cycles
+Energy: 558470 uJ, CPU cycles: 42931950 cycles
+Energy: 563903 uJ, CPU cycles: 43785324 cycles
+Energy: 592223 uJ, CPU cycles: 44380200 cycles
+Energy: 554075 uJ, CPU cycles: 43270714 cycles
+Energy: 585082 uJ, CPU cycles: 43349389 cycles
+Energy: 640441 uJ, CPU cycles: 46563050 cycles
+Energy: 580687 uJ, CPU cycles: 44414312 cycles
+Energy: 599913 uJ, CPU cycles: 43524717 cycles
+Energy: 577208 uJ, CPU cycles: 43807454 cycles
+Energy: 549254 uJ, CPU cycles: 43441105 cycles
+Energy: 542601 uJ, CPU cycles: 42211913 cycles
+Energy: 575926 uJ, CPU cycles: 43271767 cycles
+Energy: 564512 uJ, CPU cycles: 43694722 cycles
+Energy: 585997 uJ, CPU cycles: 43816799 cycles
+Energy: 540220 uJ, CPU cycles: 43567765 cycles
+Energy: 547789 uJ, CPU cycles: 43787389 cycles
+Energy: 570921 uJ, CPU cycles: 43952056 cycles
+Energy: 567991 uJ, CPU cycles: 43710895 cycles
+Energy: 569273 uJ, CPU cycles: 43556708 cycles
+Energy: 583617 uJ, CPU cycles: 44310541 cycles
+📊 TLS Sample [101]: 4423 bytes
+Energy: 587035 uJ, CPU cycles: 44135602 cycles
+Energy: 585204 uJ, CPU cycles: 43836981 cycles
+Energy: 527281 uJ, CPU cycles: 43700243 cycles
+Energy: 550353 uJ, CPU cycles: 42373577 cycles
+Energy: 582823 uJ, CPU cycles: 43662724 cycles
+Energy: 587218 uJ, CPU cycles: 43386608 cycles
+Energy: 583312 uJ, CPU cycles: 43508218 cycles
+Energy: 581420 uJ, CPU cycles: 43549307 cycles
+Energy: 594542 uJ, CPU cycles: 43878211 cycles
+Energy: 545897 uJ, CPU cycles: 43750390 cycles
+Energy: 576354 uJ, CPU cycles: 45002495 cycles
+Energy: 552611 uJ, CPU cycles: 43087691 cycles
+Energy: 581175 uJ, CPU cycles: 44026507 cycles
+Energy: 531859 uJ, CPU cycles: 43312115 cycles
+Energy: 590514 uJ, CPU cycles: 43553787 cycles
+Energy: 579283 uJ, CPU cycles: 43692677 cycles
+Energy: 574278 uJ, CPU cycles: 43212777 cycles
+Energy: 579162 uJ, CPU cycles: 44229970 cycles
+Energy: 577757 uJ, CPU cycles: 44212113 cycles
+Energy: 587096 uJ, CPU cycles: 43790728 cycles
+Energy: 569334 uJ, CPU cycles: 43642675 cycles
+Energy: 583250 uJ, CPU cycles: 43822010 cycles
+Energy: 583860 uJ, CPU cycles: 43891217 cycles
+Energy: 537901 uJ, CPU cycles: 43522670 cycles
+Energy: 563292 uJ, CPU cycles: 44265761 cycles
+Energy: 591307 uJ, CPU cycles: 43858933 cycles
+Energy: 594176 uJ, CPU cycles: 43178629 cycles
+Energy: 576353 uJ, CPU cycles: 44216650 cycles
+Energy: 573179 uJ, CPU cycles: 43418543 cycles
+Energy: 591002 uJ, CPU cycles: 43752746 cycles
+Energy: 579588 uJ, CPU cycles: 43382710 cycles
+Energy: 554198 uJ, CPU cycles: 43375920 cycles
+Energy: 569884 uJ, CPU cycles: 43583618 cycles
+Energy: 590330 uJ, CPU cycles: 43722446 cycles
+Energy: 580870 uJ, CPU cycles: 43894359 cycles
+Energy: 529662 uJ, CPU cycles: 43683674 cycles
+Energy: 540892 uJ, CPU cycles: 42825388 cycles
+Energy: 572936 uJ, CPU cycles: 44354040 cycles
+Energy: 582213 uJ, CPU cycles: 44233542 cycles
+Energy: 536986 uJ, CPU cycles: 43795765 cycles
+Energy: 546508 uJ, CPU cycles: 44277731 cycles
+Energy: 582946 uJ, CPU cycles: 43682486 cycles
+Energy: 562071 uJ, CPU cycles: 43850591 cycles
+Energy: 587889 uJ, CPU cycles: 43573894 cycles
+Energy: 546080 uJ, CPU cycles: 43087750 cycles
+Energy: 574401 uJ, CPU cycles: 43674803 cycles
+Energy: 588805 uJ, CPU cycles: 43815099 cycles
+Energy: 601073 uJ, CPU cycles: 43410095 cycles
+Energy: 592589 uJ, CPU cycles: 43921218 cycles
+Energy: 555540 uJ, CPU cycles: 43423132 cycles
+📊 TLS Sample [151]: 4423 bytes
+Energy: 539732 uJ, CPU cycles: 43641757 cycles
+Energy: 579344 uJ, CPU cycles: 44029598 cycles
+Energy: 565123 uJ, CPU cycles: 43699848 cycles
+Energy: 535338 uJ, CPU cycles: 42802392 cycles
+Energy: 547972 uJ, CPU cycles: 43629687 cycles
+Energy: 580626 uJ, CPU cycles: 44245091 cycles
+Energy: 538390 uJ, CPU cycles: 42459248 cycles
+Energy: 578795 uJ, CPU cycles: 43046841 cycles
+Energy: 580870 uJ, CPU cycles: 43939747 cycles
+Energy: 604918 uJ, CPU cycles: 43416876 cycles
+Energy: 543944 uJ, CPU cycles: 42922782 cycles
+Energy: 539000 uJ, CPU cycles: 43742462 cycles
+Energy: 575194 uJ, CPU cycles: 43742097 cycles
+Energy: 581724 uJ, CPU cycles: 44115945 cycles
+Energy: 583128 uJ, CPU cycles: 43905637 cycles
+Energy: 527281 uJ, CPU cycles: 43709399 cycles
+Energy: 548826 uJ, CPU cycles: 43370980 cycles
+Energy: 583007 uJ, CPU cycles: 44246134 cycles
+Energy: 531370 uJ, CPU cycles: 43486879 cycles
+Energy: 579222 uJ, CPU cycles: 43761955 cycles
+Energy: 578612 uJ, CPU cycles: 44080169 cycles
+Energy: 580443 uJ, CPU cycles: 43516428 cycles
+Energy: 594725 uJ, CPU cycles: 43355280 cycles
+Energy: 609251 uJ, CPU cycles: 44441178 cycles
+Energy: 613646 uJ, CPU cycles: 45082599 cycles
+Energy: 643187 uJ, CPU cycles: 45779996 cycles
+Energy: 572325 uJ, CPU cycles: 44186641 cycles
+Energy: 588987 uJ, CPU cycles: 43414267 cycles
+Energy: 556639 uJ, CPU cycles: 42599300 cycles
+Energy: 568358 uJ, CPU cycles: 43444448 cycles
+Energy: 535766 uJ, CPU cycles: 43728107 cycles
+Energy: 576598 uJ, CPU cycles: 43465579 cycles
+Energy: 612120 uJ, CPU cycles: 44104500 cycles
+Energy: 606871 uJ, CPU cycles: 44779620 cycles
+Energy: 611631 uJ, CPU cycles: 44632287 cycles
+Energy: 611997 uJ, CPU cycles: 44457812 cycles
+Energy: 590696 uJ, CPU cycles: 44854531 cycles
+Energy: 548949 uJ, CPU cycles: 44034454 cycles
+Energy: 584349 uJ, CPU cycles: 43968193 cycles
+Energy: 577452 uJ, CPU cycles: 44077624 cycles
+Energy: 577269 uJ, CPU cycles: 44287219 cycles
+Energy: 582335 uJ, CPU cycles: 43329632 cycles
+Energy: 539122 uJ, CPU cycles: 42937351 cycles
+Energy: 578063 uJ, CPU cycles: 44131096 cycles
+Energy: 541015 uJ, CPU cycles: 43626500 cycles
+Energy: 606688 uJ, CPU cycles: 44092895 cycles
+Energy: 628538 uJ, CPU cycles: 43875979 cycles
+Energy: 591978 uJ, CPU cycles: 44721606 cycles
+Energy: 566893 uJ, CPU cycles: 43653515 cycles
+Energy: 596251 uJ, CPU cycles: 43953813 cycles
+📊 TLS Sample [201]: 4423 bytes
+Energy: 592162 uJ, CPU cycles: 43505858 cycles
+Energy: 570311 uJ, CPU cycles: 42733904 cycles
+Energy: 584471 uJ, CPU cycles: 43807034 cycles
+Energy: 584105 uJ, CPU cycles: 42806017 cycles
+Energy: 587950 uJ, CPU cycles: 45210099 cycles
+Energy: 559569 uJ, CPU cycles: 42879314 cycles
+Energy: 582641 uJ, CPU cycles: 44155351 cycles
+Energy: 609252 uJ, CPU cycles: 42789261 cycles
+Energy: 582884 uJ, CPU cycles: 43846807 cycles
+Energy: 572692 uJ, CPU cycles: 44135573 cycles
+Energy: 584959 uJ, CPU cycles: 42770619 cycles
+Energy: 584471 uJ, CPU cycles: 43718480 cycles
+Energy: 536498 uJ, CPU cycles: 43722319 cycles
+Energy: 534666 uJ, CPU cycles: 43604897 cycles
+Energy: 574279 uJ, CPU cycles: 43776867 cycles
+Energy: 542967 uJ, CPU cycles: 44036435 cycles
+Energy: 548216 uJ, CPU cycles: 43387214 cycles
+Energy: 543395 uJ, CPU cycles: 42746249 cycles
+Energy: 584777 uJ, CPU cycles: 43737041 cycles
+Energy: 589354 uJ, CPU cycles: 44597281 cycles
+Energy: 578246 uJ, CPU cycles: 44232094 cycles
+Energy: 580199 uJ, CPU cycles: 44182568 cycles
+Energy: 585936 uJ, CPU cycles: 42702857 cycles
+Energy: 540160 uJ, CPU cycles: 43570583 cycles
+Energy: 543273 uJ, CPU cycles: 44071774 cycles
+Energy: 579344 uJ, CPU cycles: 44058228 cycles
+Energy: 548888 uJ, CPU cycles: 42909271 cycles
+Energy: 591369 uJ, CPU cycles: 43458527 cycles
+Energy: 589110 uJ, CPU cycles: 43643007 cycles
+Energy: 537780 uJ, CPU cycles: 43904282 cycles
+Energy: 546385 uJ, CPU cycles: 43763098 cycles
+Energy: 544920 uJ, CPU cycles: 43286406 cycles
+Energy: 571898 uJ, CPU cycles: 43047425 cycles
+Energy: 577513 uJ, CPU cycles: 43527824 cycles
+Energy: 583616 uJ, CPU cycles: 43689890 cycles
+Energy: 574523 uJ, CPU cycles: 43264600 cycles
+Energy: 596068 uJ, CPU cycles: 44657410 cycles
+Energy: 596067 uJ, CPU cycles: 42914538 cycles
+Energy: 526427 uJ, CPU cycles: 43448633 cycles
+Energy: 585325 uJ, CPU cycles: 43722604 cycles
+Energy: 592345 uJ, CPU cycles: 43705020 cycles
+Energy: 546324 uJ, CPU cycles: 43621782 cycles
+Energy: 581053 uJ, CPU cycles: 44127360 cycles
+Energy: 547240 uJ, CPU cycles: 43772052 cycles
+Energy: 537779 uJ, CPU cycles: 43351627 cycles
+Energy: 586912 uJ, CPU cycles: 43994659 cycles
+Energy: 555053 uJ, CPU cycles: 43316466 cycles
+Energy: 577269 uJ, CPU cycles: 43578908 cycles
+Energy: 545226 uJ, CPU cycles: 44566893 cycles
+Energy: 581724 uJ, CPU cycles: 43675009 cycles
+📊 TLS Sample [251]: 4423 bytes
+Energy: 552611 uJ, CPU cycles: 43439279 cycles
+Energy: 589842 uJ, CPU cycles: 43803692 cycles
+Energy: 583921 uJ, CPU cycles: 43939596 cycles
+Energy: 541625 uJ, CPU cycles: 42630101 cycles
+Energy: 539976 uJ, CPU cycles: 44291627 cycles
+Energy: 574888 uJ, CPU cycles: 43982289 cycles
+Energy: 572875 uJ, CPU cycles: 43886423 cycles
+Energy: 573851 uJ, CPU cycles: 43906090 cycles
+Energy: 585143 uJ, CPU cycles: 43453969 cycles
+Energy: 593382 uJ, CPU cycles: 46332872 cycles
+Energy: 552428 uJ, CPU cycles: 43888088 cycles
+Energy: 536010 uJ, CPU cycles: 44031913 cycles
+Energy: 601622 uJ, CPU cycles: 42885892 cycles
+Energy: 544493 uJ, CPU cycles: 43915232 cycles
+Energy: 599424 uJ, CPU cycles: 43844994 cycles
+Energy: 550108 uJ, CPU cycles: 43084278 cycles
+Energy: 536193 uJ, CPU cycles: 44503472 cycles
+Energy: 593444 uJ, CPU cycles: 44985143 cycles
+Energy: 586119 uJ, CPU cycles: 43144685 cycles
+Energy: 597959 uJ, CPU cycles: 43929938 cycles
+Energy: 578002 uJ, CPU cycles: 43137122 cycles
+Energy: 585020 uJ, CPU cycles: 44048746 cycles
+Energy: 579527 uJ, CPU cycles: 43948084 cycles
+Energy: 581175 uJ, CPU cycles: 43531700 cycles
+Energy: 578490 uJ, CPU cycles: 44970763 cycles
+Energy: 572752 uJ, CPU cycles: 43782722 cycles
+Energy: 601561 uJ, CPU cycles: 42983176 cycles
+Energy: 596434 uJ, CPU cycles: 43833297 cycles
+Energy: 585570 uJ, CPU cycles: 43648711 cycles
+Energy: 574706 uJ, CPU cycles: 44370457 cycles
+Energy: 581785 uJ, CPU cycles: 44111653 cycles
+Energy: 584593 uJ, CPU cycles: 42876881 cycles
+Energy: 583250 uJ, CPU cycles: 43757540 cycles
+Energy: 576231 uJ, CPU cycles: 43693341 cycles
+Energy: 577330 uJ, CPU cycles: 43858429 cycles
+Energy: 593443 uJ, CPU cycles: 43713929 cycles
+Energy: 583495 uJ, CPU cycles: 43843246 cycles
+Energy: 580138 uJ, CPU cycles: 43777777 cycles
+Energy: 563903 uJ, CPU cycles: 43396612 cycles
+Energy: 582945 uJ, CPU cycles: 43831459 cycles
+Energy: 591673 uJ, CPU cycles: 43946149 cycles
+Energy: 604003 uJ, CPU cycles: 44637679 cycles
+Energy: 672239 uJ, CPU cycles: 45362560 cycles
+Energy: 629088 uJ, CPU cycles: 46540165 cycles
+Energy: 590208 uJ, CPU cycles: 44391723 cycles
+Energy: 604369 uJ, CPU cycles: 43075498 cycles
+Energy: 592833 uJ, CPU cycles: 43878064 cycles
+Energy: 573912 uJ, CPU cycles: 43927113 cycles
+Energy: 582702 uJ, CPU cycles: 43285615 cycles
+Energy: 580443 uJ, CPU cycles: 44732946 cycles
+📊 TLS Sample [301]: 4423 bytes
+Energy: 584349 uJ, CPU cycles: 43325334 cycles
+Energy: 535216 uJ, CPU cycles: 43710746 cycles
+Energy: 577330 uJ, CPU cycles: 43442813 cycles
+Energy: 551696 uJ, CPU cycles: 43921255 cycles
+Energy: 595824 uJ, CPU cycles: 44319400 cycles
+Energy: 566038 uJ, CPU cycles: 43811881 cycles
+Energy: 588256 uJ, CPU cycles: 43788079 cycles
+Energy: 543394 uJ, CPU cycles: 42937298 cycles
+Energy: 590087 uJ, CPU cycles: 44439589 cycles
+Energy: 574523 uJ, CPU cycles: 43500231 cycles
+Energy: 586851 uJ, CPU cycles: 43500365 cycles
+Energy: 563353 uJ, CPU cycles: 43488635 cycles
+Energy: 616820 uJ, CPU cycles: 44184594 cycles
+Energy: 636290 uJ, CPU cycles: 45849229 cycles
+Energy: 585631 uJ, CPU cycles: 46107943 cycles
+Energy: 581420 uJ, CPU cycles: 43719347 cycles
+Energy: 583434 uJ, CPU cycles: 43465278 cycles
+Energy: 558287 uJ, CPU cycles: 43124634 cycles
+Energy: 589415 uJ, CPU cycles: 43800745 cycles
+Energy: 580077 uJ, CPU cycles: 43946354 cycles
+Energy: 538451 uJ, CPU cycles: 43591425 cycles
+Energy: 592711 uJ, CPU cycles: 43742199 cycles
+Energy: 548034 uJ, CPU cycles: 43745725 cycles
+Energy: 596739 uJ, CPU cycles: 42855901 cycles
+Energy: 585936 uJ, CPU cycles: 43334917 cycles
+Energy: 587339 uJ, CPU cycles: 43074791 cycles
+Energy: 540160 uJ, CPU cycles: 43611812 cycles
+Energy: 586241 uJ, CPU cycles: 43940999 cycles
+Energy: 539244 uJ, CPU cycles: 42825528 cycles
+Energy: 576354 uJ, CPU cycles: 43778267 cycles
+Energy: 590636 uJ, CPU cycles: 44373276 cycles
+Energy: 582213 uJ, CPU cycles: 43788309 cycles
+Energy: 568236 uJ, CPU cycles: 43502733 cycles
+Energy: 589965 uJ, CPU cycles: 43689277 cycles
+Energy: 576903 uJ, CPU cycles: 43754062 cycles
+Energy: 578551 uJ, CPU cycles: 43880117 cycles
+Energy: 591429 uJ, CPU cycles: 43793152 cycles
+Energy: 583983 uJ, CPU cycles: 43235389 cycles
+Energy: 583556 uJ, CPU cycles: 43629020 cycles
+Energy: 590391 uJ, CPU cycles: 43883311 cycles
+Energy: 576781 uJ, CPU cycles: 43840688 cycles
+Energy: 584838 uJ, CPU cycles: 43681834 cycles
+Energy: 587951 uJ, CPU cycles: 43277007 cycles
+Energy: 590513 uJ, CPU cycles: 44087009 cycles
+Energy: 573241 uJ, CPU cycles: 43787127 cycles
+Energy: 590269 uJ, CPU cycles: 43916846 cycles
+Energy: 573119 uJ, CPU cycles: 43820375 cycles
+Energy: 588439 uJ, CPU cycles: 42855486 cycles
+Energy: 547850 uJ, CPU cycles: 44209263 cycles
+Energy: 577696 uJ, CPU cycles: 43754029 cycles
+📊 TLS Sample [351]: 4423 bytes
+Energy: 586668 uJ, CPU cycles: 44095314 cycles
+Energy: 590209 uJ, CPU cycles: 43674686 cycles
+Energy: 587401 uJ, CPU cycles: 43886357 cycles
+Energy: 573363 uJ, CPU cycles: 43507599 cycles
+Energy: 575133 uJ, CPU cycles: 44257230 cycles
+Energy: 588255 uJ, CPU cycles: 43386868 cycles
+Energy: 587157 uJ, CPU cycles: 43560188 cycles
+Energy: 588560 uJ, CPU cycles: 43858569 cycles
+Energy: 570494 uJ, CPU cycles: 43816526 cycles
+Energy: 574766 uJ, CPU cycles: 44145347 cycles
+Energy: 548887 uJ, CPU cycles: 42176776 cycles
+Energy: 544554 uJ, CPU cycles: 44198416 cycles
+Energy: 550230 uJ, CPU cycles: 43993036 cycles
+Energy: 580199 uJ, CPU cycles: 43999629 cycles
+Energy: 584777 uJ, CPU cycles: 43800088 cycles
+Energy: 565367 uJ, CPU cycles: 44105506 cycles
+Energy: 582945 uJ, CPU cycles: 42451929 cycles
+Energy: 618101 uJ, CPU cycles: 44248043 cycles
+Energy: 566099 uJ, CPU cycles: 43808134 cycles
+Energy: 579588 uJ, CPU cycles: 43707239 cycles
+Energy: 574034 uJ, CPU cycles: 43688826 cycles
+Energy: 586241 uJ, CPU cycles: 43681431 cycles
+Energy: 580931 uJ, CPU cycles: 43653210 cycles
+Energy: 532714 uJ, CPU cycles: 43761291 cycles
+Energy: 546752 uJ, CPU cycles: 43625652 cycles
+Energy: 614378 uJ, CPU cycles: 50281716 cycles
+Energy: 590209 uJ, CPU cycles: 44385303 cycles
+Energy: 583007 uJ, CPU cycles: 44864685 cycles
+Energy: 580382 uJ, CPU cycles: 43953704 cycles
+Energy: 609679 uJ, CPU cycles: 42992474 cycles
+Energy: 528990 uJ, CPU cycles: 43686334 cycles
+Energy: 589538 uJ, CPU cycles: 44512901 cycles
+Energy: 583190 uJ, CPU cycles: 43427255 cycles
+Energy: 571959 uJ, CPU cycles: 43917818 cycles
+Energy: 594603 uJ, CPU cycles: 43506447 cycles
+Energy: 581237 uJ, CPU cycles: 43582812 cycles
+Energy: 531249 uJ, CPU cycles: 42461415 cycles
+Energy: 558898 uJ, CPU cycles: 43991921 cycles
+Energy: 581542 uJ, CPU cycles: 43870379 cycles
+Energy: 581297 uJ, CPU cycles: 44244838 cycles
+Energy: 549803 uJ, CPU cycles: 43392157 cycles
+Energy: 600035 uJ, CPU cycles: 42642098 cycles
+Energy: 579955 uJ, CPU cycles: 44529489 cycles
+Energy: 624022 uJ, CPU cycles: 45433821 cycles
+Energy: 585631 uJ, CPU cycles: 44375859 cycles
+Energy: 578855 uJ, CPU cycles: 43811948 cycles
+Energy: 533691 uJ, CPU cycles: 42771304 cycles
+Energy: 587584 uJ, CPU cycles: 43834159 cycles
+Energy: 534728 uJ, CPU cycles: 43634938 cycles
+Energy: 603392 uJ, CPU cycles: 43215997 cycles
+📊 TLS Sample [401]: 4423 bytes
+Energy: 596679 uJ, CPU cycles: 42598051 cycles
+Energy: 542785 uJ, CPU cycles: 43891555 cycles
+Energy: 540709 uJ, CPU cycles: 44375535 cycles
+Energy: 551085 uJ, CPU cycles: 42895324 cycles
+Energy: 549620 uJ, CPU cycles: 43754907 cycles
+Energy: 594909 uJ, CPU cycles: 43690221 cycles
+Energy: 535399 uJ, CPU cycles: 43730483 cycles
+Energy: 584715 uJ, CPU cycles: 44018076 cycles
+Energy: 603392 uJ, CPU cycles: 43939079 cycles
+Energy: 594908 uJ, CPU cycles: 45024104 cycles
+Energy: 653075 uJ, CPU cycles: 45474873 cycles
+Energy: 554442 uJ, CPU cycles: 43736752 cycles
+Energy: 530700 uJ, CPU cycles: 43942336 cycles
+Energy: 587339 uJ, CPU cycles: 43777645 cycles
+Energy: 579405 uJ, CPU cycles: 44060089 cycles
+Energy: 575682 uJ, CPU cycles: 43664660 cycles
+Energy: 595762 uJ, CPU cycles: 43095305 cycles
+Energy: 574828 uJ, CPU cycles: 44277124 cycles
+Energy: 580809 uJ, CPU cycles: 42874217 cycles
+Energy: 570739 uJ, CPU cycles: 43714506 cycles
+Energy: 538573 uJ, CPU cycles: 43477121 cycles
+Energy: 551330 uJ, CPU cycles: 43402545 cycles
+Energy: 552122 uJ, CPU cycles: 42661586 cycles
+Energy: 593627 uJ, CPU cycles: 42850811 cycles
+Energy: 574339 uJ, CPU cycles: 44745341 cycles
+Energy: 572936 uJ, CPU cycles: 43722779 cycles
+Energy: 582762 uJ, CPU cycles: 42531579 cycles
+Energy: 534727 uJ, CPU cycles: 42570100 cycles
+Energy: 581175 uJ, CPU cycles: 43578953 cycles
+Energy: 569090 uJ, CPU cycles: 43735280 cycles
+Energy: 597838 uJ, CPU cycles: 44098345 cycles
+Energy: 606505 uJ, CPU cycles: 44734790 cycles
+Energy: 643553 uJ, CPU cycles: 46286151 cycles
+Energy: 641478 uJ, CPU cycles: 49458200 cycles
+Energy: 582762 uJ, CPU cycles: 43422090 cycles
+Energy: 589843 uJ, CPU cycles: 43961011 cycles
+Energy: 571043 uJ, CPU cycles: 43731086 cycles
+Energy: 596129 uJ, CPU cycles: 42376201 cycles
+Energy: 597533 uJ, CPU cycles: 43270714 cycles
+Energy: 575072 uJ, CPU cycles: 43046436 cycles
+Energy: 533995 uJ, CPU cycles: 43966375 cycles
+Energy: 550719 uJ, CPU cycles: 44007319 cycles
+Energy: 570250 uJ, CPU cycles: 44611080 cycles
+Energy: 576476 uJ, CPU cycles: 44258156 cycles
+Energy: 578978 uJ, CPU cycles: 42953806 cycles
+Energy: 589965 uJ, CPU cycles: 44101391 cycles
+Energy: 581664 uJ, CPU cycles: 43885912 cycles
+Energy: 586058 uJ, CPU cycles: 43574586 cycles
+Energy: 575499 uJ, CPU cycles: 43599587 cycles
+Energy: 578978 uJ, CPU cycles: 43690197 cycles
+📊 TLS Sample [451]: 4423 bytes
+Energy: 592589 uJ, CPU cycles: 44397441 cycles
+Energy: 579955 uJ, CPU cycles: 44325583 cycles
+Energy: 596068 uJ, CPU cycles: 44079355 cycles
+Energy: 554137 uJ, CPU cycles: 42746304 cycles
+Energy: 577391 uJ, CPU cycles: 43960027 cycles
+Energy: 579954 uJ, CPU cycles: 43955801 cycles
+Energy: 621885 uJ, CPU cycles: 45583196 cycles
+Energy: 590025 uJ, CPU cycles: 44882115 cycles
+Energy: 580687 uJ, CPU cycles: 44424296 cycles
+Energy: 583739 uJ, CPU cycles: 43809517 cycles
+Energy: 573118 uJ, CPU cycles: 43702789 cycles
+Energy: 572081 uJ, CPU cycles: 43885130 cycles
+Energy: 571470 uJ, CPU cycles: 43935792 cycles
+Energy: 583128 uJ, CPU cycles: 44433384 cycles
+Energy: 578307 uJ, CPU cycles: 43935467 cycles
+Energy: 542845 uJ, CPU cycles: 43722284 cycles
+Energy: 595213 uJ, CPU cycles: 43483640 cycles
+Energy: 574156 uJ, CPU cycles: 43736673 cycles
+Energy: 587340 uJ, CPU cycles: 42914555 cycles
+Energy: 593260 uJ, CPU cycles: 44112293 cycles
+Energy: 548338 uJ, CPU cycles: 43521918 cycles
+Energy: 573363 uJ, CPU cycles: 43567971 cycles
+Energy: 581297 uJ, CPU cycles: 44298119 cycles
+Energy: 566344 uJ, CPU cycles: 43865552 cycles
+Energy: 545897 uJ, CPU cycles: 42716122 cycles
+Energy: 570555 uJ, CPU cycles: 42731493 cycles
+Energy: 532836 uJ, CPU cycles: 43070472 cycles
+Energy: 577879 uJ, CPU cycles: 43692120 cycles
+Energy: 534483 uJ, CPU cycles: 43583083 cycles
+Energy: 625120 uJ, CPU cycles: 43708644 cycles
+Energy: 577758 uJ, CPU cycles: 43686467 cycles
+Energy: 582823 uJ, CPU cycles: 43020688 cycles
+Energy: 581236 uJ, CPU cycles: 43865319 cycles
+Energy: 586974 uJ, CPU cycles: 42935257 cycles
+Energy: 585570 uJ, CPU cycles: 43951151 cycles
+Energy: 568846 uJ, CPU cycles: 43756868 cycles
+Energy: 585203 uJ, CPU cycles: 42392685 cycles
+Energy: 587218 uJ, CPU cycles: 44820121 cycles
+Energy: 577391 uJ, CPU cycles: 43957654 cycles
+Energy: 571836 uJ, CPU cycles: 43653951 cycles
+Energy: 587706 uJ, CPU cycles: 43751114 cycles
+Energy: 671019 uJ, CPU cycles: 50034159 cycles
+Energy: 572691 uJ, CPU cycles: 43782086 cycles
+Energy: 580321 uJ, CPU cycles: 43775197 cycles
+Energy: 594359 uJ, CPU cycles: 43692013 cycles
+Energy: 594054 uJ, CPU cycles: 43900571 cycles
+Energy: 575499 uJ, CPU cycles: 43282831 cycles
+Energy: 595153 uJ, CPU cycles: 43929552 cycles
+Energy: 576964 uJ, CPU cycles: 43633264 cycles
+Energy: 596556 uJ, CPU cycles: 43535715 cycles
+📊 TLS Sample [501]: 4423 bytes
+Energy: 580138 uJ, CPU cycles: 43633767 cycles
+Energy: 593382 uJ, CPU cycles: 42777959 cycles
+Energy: 580870 uJ, CPU cycles: 44237175 cycles
+Energy: 551573 uJ, CPU cycles: 43561976 cycles
+Energy: 592466 uJ, CPU cycles: 44085620 cycles
+Energy: 580504 uJ, CPU cycles: 43569625 cycles
+Energy: 591979 uJ, CPU cycles: 42876363 cycles
+Energy: 597105 uJ, CPU cycles: 44095825 cycles
+Energy: 594419 uJ, CPU cycles: 43699008 cycles
+Energy: 576903 uJ, CPU cycles: 43342286 cycles
+Energy: 574156 uJ, CPU cycles: 43652857 cycles
+Energy: 593139 uJ, CPU cycles: 43580614 cycles
+Energy: 588988 uJ, CPU cycles: 43796570 cycles
+Energy: 572874 uJ, CPU cycles: 43918730 cycles
+Energy: 585082 uJ, CPU cycles: 43736977 cycles
+Energy: 594847 uJ, CPU cycles: 43999769 cycles
+Energy: 571348 uJ, CPU cycles: 44059361 cycles
+Energy: 580199 uJ, CPU cycles: 44301983 cycles
+Energy: 583006 uJ, CPU cycles: 45135986 cycles
+Energy: 536803 uJ, CPU cycles: 44230141 cycles
+Energy: 528625 uJ, CPU cycles: 43670736 cycles
+Energy: 575499 uJ, CPU cycles: 43762289 cycles
+Energy: 583800 uJ, CPU cycles: 43870249 cycles
+Energy: 547179 uJ, CPU cycles: 43224529 cycles
+Energy: 544738 uJ, CPU cycles: 43662323 cycles
+Energy: 627745 uJ, CPU cycles: 43807321 cycles
+Energy: 620787 uJ, CPU cycles: 44291983 cycles
+Energy: 664305 uJ, CPU cycles: 47430622 cycles
+Energy: 598510 uJ, CPU cycles: 44107460 cycles
+Energy: 582762 uJ, CPU cycles: 43011734 cycles
+Energy: 595275 uJ, CPU cycles: 44003964 cycles
+Energy: 577208 uJ, CPU cycles: 43638244 cycles
+Energy: 588988 uJ, CPU cycles: 44109333 cycles
+Energy: 571898 uJ, CPU cycles: 44262135 cycles
+Energy: 600584 uJ, CPU cycles: 42619900 cycles
+Energy: 593077 uJ, CPU cycles: 43836515 cycles
+Energy: 598876 uJ, CPU cycles: 43741979 cycles
+Energy: 567808 uJ, CPU cycles: 43995251 cycles
+Energy: 547057 uJ, CPU cycles: 42952512 cycles
+Energy: 525328 uJ, CPU cycles: 43562344 cycles
+Energy: 632506 uJ, CPU cycles: 43794750 cycles
+Energy: 532226 uJ, CPU cycles: 43956306 cycles
+Energy: 572264 uJ, CPU cycles: 44728924 cycles
+Energy: 588988 uJ, CPU cycles: 44033663 cycles
+Energy: 584715 uJ, CPU cycles: 43740307 cycles
+Energy: 575499 uJ, CPU cycles: 43856219 cycles
+Energy: 581481 uJ, CPU cycles: 43725759 cycles
+Energy: 596190 uJ, CPU cycles: 44074603 cycles
+Energy: 613341 uJ, CPU cycles: 44311874 cycles
+Energy: 719969 uJ, CPU cycles: 48495517 cycles
+📊 TLS Sample [551]: 4423 bytes
+Energy: 605223 uJ, CPU cycles: 45807070 cycles
+Energy: 586180 uJ, CPU cycles: 43629623 cycles
+Energy: 580687 uJ, CPU cycles: 43787043 cycles
+Energy: 529296 uJ, CPU cycles: 43368221 cycles
+Energy: 566710 uJ, CPU cycles: 44042997 cycles
+Energy: 583555 uJ, CPU cycles: 44002094 cycles
+Energy: 574278 uJ, CPU cycles: 43571849 cycles
+Energy: 591063 uJ, CPU cycles: 44030866 cycles
+Energy: 595152 uJ, CPU cycles: 42850074 cycles
+Energy: 538878 uJ, CPU cycles: 43732243 cycles
+Energy: 568602 uJ, CPU cycles: 43656634 cycles
+Energy: 593321 uJ, CPU cycles: 43111370 cycles
+Energy: 543029 uJ, CPU cycles: 43291222 cycles
+Energy: 542723 uJ, CPU cycles: 42487685 cycles
+Energy: 584105 uJ, CPU cycles: 44300512 cycles
+Energy: 577940 uJ, CPU cycles: 43529805 cycles
+Energy: 553709 uJ, CPU cycles: 43109752 cycles
+Energy: 576658 uJ, CPU cycles: 43911396 cycles
+Energy: 576353 uJ, CPU cycles: 43729005 cycles
+Energy: 582030 uJ, CPU cycles: 44323641 cycles
+Energy: 583922 uJ, CPU cycles: 42948882 cycles
+Energy: 585447 uJ, CPU cycles: 43850323 cycles
+Energy: 592101 uJ, CPU cycles: 43763581 cycles
+Energy: 580931 uJ, CPU cycles: 43628542 cycles
+Energy: 573241 uJ, CPU cycles: 43714434 cycles
+Energy: 592039 uJ, CPU cycles: 42996321 cycles
+Energy: 581968 uJ, CPU cycles: 44490806 cycles
+Energy: 587217 uJ, CPU cycles: 43630432 cycles
+Energy: 579345 uJ, CPU cycles: 43691082 cycles
+Energy: 572875 uJ, CPU cycles: 43944266 cycles
+Energy: 579527 uJ, CPU cycles: 43005339 cycles
+Energy: 599486 uJ, CPU cycles: 44188184 cycles
+Energy: 583189 uJ, CPU cycles: 43991504 cycles
+Energy: 580626 uJ, CPU cycles: 43786771 cycles
+Energy: 571959 uJ, CPU cycles: 43807633 cycles
+Energy: 574706 uJ, CPU cycles: 43442692 cycles
+Energy: 600706 uJ, CPU cycles: 44028310 cycles
+Energy: 575316 uJ, CPU cycles: 44222449 cycles
+Energy: 569640 uJ, CPU cycles: 43722917 cycles
+Energy: 537230 uJ, CPU cycles: 43597062 cycles
+Energy: 590086 uJ, CPU cycles: 43799889 cycles
+Energy: 549010 uJ, CPU cycles: 43887165 cycles
+Energy: 575560 uJ, CPU cycles: 43779934 cycles
+Energy: 572203 uJ, CPU cycles: 43598052 cycles
+Energy: 594236 uJ, CPU cycles: 42847183 cycles
+Energy: 571776 uJ, CPU cycles: 43404391 cycles
+Energy: 592894 uJ, CPU cycles: 43938835 cycles
+Energy: 583190 uJ, CPU cycles: 43355786 cycles
+Energy: 528258 uJ, CPU cycles: 42587746 cycles
+Energy: 581786 uJ, CPU cycles: 43501042 cycles
+📊 TLS Sample [601]: 4423 bytes
+Energy: 591551 uJ, CPU cycles: 43519032 cycles
+Energy: 579466 uJ, CPU cycles: 43736488 cycles
+Energy: 572935 uJ, CPU cycles: 43856528 cycles
+Energy: 580198 uJ, CPU cycles: 43134546 cycles
+Energy: 573912 uJ, CPU cycles: 43685551 cycles
+Energy: 582884 uJ, CPU cycles: 43490566 cycles
+Energy: 591857 uJ, CPU cycles: 45579748 cycles
+Energy: 579527 uJ, CPU cycles: 44002548 cycles
+Energy: 577818 uJ, CPU cycles: 43177454 cycles
+Energy: 575499 uJ, CPU cycles: 43721230 cycles
+Energy: 571898 uJ, CPU cycles: 43630145 cycles
+Energy: 576903 uJ, CPU cycles: 43789196 cycles
+Energy: 599425 uJ, CPU cycles: 44910527 cycles
+Energy: 556883 uJ, CPU cycles: 42850156 cycles
+Energy: 588194 uJ, CPU cycles: 43750413 cycles
+Energy: 590209 uJ, CPU cycles: 42700404 cycles
+Energy: 536498 uJ, CPU cycles: 42912754 cycles
+Energy: 582335 uJ, CPU cycles: 44149975 cycles
+Energy: 583067 uJ, CPU cycles: 43566459 cycles
+Energy: 626646 uJ, CPU cycles: 43725189 cycles
+Energy: 574095 uJ, CPU cycles: 43802498 cycles
+Energy: 544310 uJ, CPU cycles: 44099614 cycles
+Energy: 585447 uJ, CPU cycles: 44106511 cycles
+Energy: 579710 uJ, CPU cycles: 44014824 cycles
+Energy: 588988 uJ, CPU cycles: 43549074 cycles
+Energy: 573058 uJ, CPU cycles: 44391606 cycles
+Energy: 583983 uJ, CPU cycles: 44137847 cycles
+Energy: 549009 uJ, CPU cycles: 43579016 cycles
+Energy: 579833 uJ, CPU cycles: 44304751 cycles
+Energy: 579405 uJ, CPU cycles: 43558429 cycles
+Energy: 586058 uJ, CPU cycles: 44204501 cycles
+Energy: 585265 uJ, CPU cycles: 44161602 cycles
+Energy: 577513 uJ, CPU cycles: 44175493 cycles
+Energy: 593688 uJ, CPU cycles: 44550364 cycles
+Energy: 584532 uJ, CPU cycles: 43488639 cycles
+Energy: 536071 uJ, CPU cycles: 43544508 cycles
+Energy: 542052 uJ, CPU cycles: 43937706 cycles
+Energy: 537779 uJ, CPU cycles: 43788629 cycles
+Energy: 595397 uJ, CPU cycles: 44742185 cycles
+Energy: 525145 uJ, CPU cycles: 43962703 cycles
+Energy: 534362 uJ, CPU cycles: 42370937 cycles
+Energy: 582274 uJ, CPU cycles: 43446857 cycles
+Energy: 593687 uJ, CPU cycles: 42613089 cycles
+Energy: 575316 uJ, CPU cycles: 43578979 cycles
+Energy: 614134 uJ, CPU cycles: 45446323 cycles
+Energy: 622191 uJ, CPU cycles: 45675581 cycles
+Energy: 592894 uJ, CPU cycles: 44701586 cycles
+Energy: 575987 uJ, CPU cycles: 44126467 cycles
+Energy: 539062 uJ, CPU cycles: 43761611 cycles
+Energy: 580565 uJ, CPU cycles: 44091690 cycles
+📊 TLS Sample [651]: 4423 bytes
+Energy: 576353 uJ, CPU cycles: 43742713 cycles
+Energy: 590330 uJ, CPU cycles: 42594569 cycles
+Energy: 572692 uJ, CPU cycles: 44004840 cycles
+Energy: 538023 uJ, CPU cycles: 43192679 cycles
+Energy: 540404 uJ, CPU cycles: 43551770 cycles
+Energy: 592100 uJ, CPU cycles: 44086860 cycles
+Energy: 582823 uJ, CPU cycles: 43701542 cycles
+Energy: 602111 uJ, CPU cycles: 43835998 cycles
+Energy: 526854 uJ, CPU cycles: 43257892 cycles
+Energy: 573302 uJ, CPU cycles: 44101363 cycles
+Energy: 582518 uJ, CPU cycles: 43758905 cycles
+Energy: 591490 uJ, CPU cycles: 43385708 cycles
+Energy: 586058 uJ, CPU cycles: 43576876 cycles
+Energy: 585082 uJ, CPU cycles: 44093539 cycles
+Energy: 591673 uJ, CPU cycles: 44511620 cycles
+Energy: 616514 uJ, CPU cycles: 43383345 cycles
+Energy: 654112 uJ, CPU cycles: 45236392 cycles
+Energy: 643370 uJ, CPU cycles: 45937179 cycles
+Energy: 586485 uJ, CPU cycles: 44093343 cycles
+Energy: 536254 uJ, CPU cycles: 43365141 cycles
+Energy: 578123 uJ, CPU cycles: 43953093 cycles
+Energy: 581603 uJ, CPU cycles: 43964570 cycles
+Energy: 581053 uJ, CPU cycles: 43942993 cycles
+Energy: 585204 uJ, CPU cycles: 43930384 cycles
+Energy: 610289 uJ, CPU cycles: 44158846 cycles
+Energy: 683409 uJ, CPU cycles: 46274668 cycles
+Energy: 639647 uJ, CPU cycles: 43907127 cycles
+Energy: 582274 uJ, CPU cycles: 44312410 cycles
+Energy: 639525 uJ, CPU cycles: 44408330 cycles
+Energy: 637999 uJ, CPU cycles: 45153270 cycles
+Energy: 642577 uJ, CPU cycles: 44635927 cycles
+Energy: 634337 uJ, CPU cycles: 45164284 cycles
+Energy: 578246 uJ, CPU cycles: 44419791 cycles
+Energy: 640868 uJ, CPU cycles: 44360618 cycles
+Energy: 613585 uJ, CPU cycles: 44580929 cycles
+Energy: 620054 uJ, CPU cycles: 44479692 cycles
+Energy: 659910 uJ, CPU cycles: 45864635 cycles
+Energy: 625242 uJ, CPU cycles: 44742776 cycles
+Energy: 606505 uJ, CPU cycles: 44937586 cycles
+Energy: 621275 uJ, CPU cycles: 44943415 cycles
+Energy: 618956 uJ, CPU cycles: 44803079 cycles
+Energy: 628660 uJ, CPU cycles: 44260408 cycles
+Energy: 623839 uJ, CPU cycles: 44203900 cycles
+Energy: 633238 uJ, CPU cycles: 44893701 cycles
+Energy: 635740 uJ, CPU cycles: 44524714 cycles
+Energy: 1046201 uJ, CPU cycles: 56994720 cycles
+Energy: 962095 uJ, CPU cycles: 52371073 cycles
+Energy: 1015378 uJ, CPU cycles: 54316542 cycles
+Energy: 617186 uJ, CPU cycles: 45351405 cycles
+Energy: 655455 uJ, CPU cycles: 46823261 cycles
+📊 TLS Sample [701]: 4423 bytes
+Energy: 648253 uJ, CPU cycles: 46781375 cycles
+Energy: 997251 uJ, CPU cycles: 53346886 cycles
+Energy: 688841 uJ, CPU cycles: 48231594 cycles
+Energy: 643125 uJ, CPU cycles: 44982277 cycles
+Energy: 619627 uJ, CPU cycles: 44388734 cycles
+Energy: 620421 uJ, CPU cycles: 43855021 cycles
+Energy: 676695 uJ, CPU cycles: 44669897 cycles
+Energy: 629454 uJ, CPU cycles: 43410681 cycles
+Energy: 627439 uJ, CPU cycles: 44558103 cycles
+Energy: 628782 uJ, CPU cycles: 43428315 cycles
+Energy: 623716 uJ, CPU cycles: 43615885 cycles
+Energy: 624693 uJ, CPU cycles: 44072897 cycles
+Energy: 640806 uJ, CPU cycles: 43859002 cycles
+Energy: 586242 uJ, CPU cycles: 43290674 cycles
+Energy: 598327 uJ, CPU cycles: 43867099 cycles
+Energy: 581358 uJ, CPU cycles: 44000819 cycles
+Energy: 601622 uJ, CPU cycles: 43831290 cycles
+Energy: 587828 uJ, CPU cycles: 44196524 cycles
+Energy: 577757 uJ, CPU cycles: 43615711 cycles
+Energy: 588072 uJ, CPU cycles: 43681141 cycles
+Energy: 576232 uJ, CPU cycles: 43824650 cycles
+Energy: 585570 uJ, CPU cycles: 44572003 cycles
+Energy: 607115 uJ, CPU cycles: 44437455 cycles
+Energy: 582335 uJ, CPU cycles: 44031579 cycles
+Energy: 553344 uJ, CPU cycles: 42618425 cycles
+Energy: 592283 uJ, CPU cycles: 42765926 cycles
+Energy: 589049 uJ, CPU cycles: 43865252 cycles
+Energy: 577269 uJ, CPU cycles: 43629561 cycles
+Energy: 523497 uJ, CPU cycles: 44001033 cycles
+Energy: 572203 uJ, CPU cycles: 43082882 cycles
+Energy: 619261 uJ, CPU cycles: 43985691 cycles
+Energy: 528441 uJ, CPU cycles: 44107409 cycles
+Energy: 528136 uJ, CPU cycles: 43293815 cycles
+Energy: 533507 uJ, CPU cycles: 43289857 cycles
+Energy: 573424 uJ, CPU cycles: 43787603 cycles
+Energy: 547789 uJ, CPU cycles: 43829539 cycles
+Energy: 538145 uJ, CPU cycles: 43948960 cycles
+Energy: 541258 uJ, CPU cycles: 43944094 cycles
+Energy: 575683 uJ, CPU cycles: 45496234 cycles
+Energy: 569091 uJ, CPU cycles: 43966953 cycles
+Energy: 590025 uJ, CPU cycles: 44247646 cycles
+Energy: 572752 uJ, CPU cycles: 44028191 cycles
+Energy: 583128 uJ, CPU cycles: 43348542 cycles
+Energy: 583799 uJ, CPU cycles: 43575967 cycles
+Energy: 567931 uJ, CPU cycles: 44165144 cycles
+Energy: 583067 uJ, CPU cycles: 44701791 cycles
+Energy: 590758 uJ, CPU cycles: 43507510 cycles
+Energy: 579345 uJ, CPU cycles: 42880095 cycles
+Energy: 575377 uJ, CPU cycles: 42966099 cycles
+Energy: 573485 uJ, CPU cycles: 44118340 cycles
+📊 TLS Sample [751]: 4423 bytes
+Energy: 526366 uJ, CPU cycles: 43975296 cycles
+Energy: 579405 uJ, CPU cycles: 43981223 cycles
+Energy: 595213 uJ, CPU cycles: 43138632 cycles
+Energy: 544188 uJ, CPU cycles: 42750225 cycles
+Energy: 585753 uJ, CPU cycles: 43799835 cycles
+Energy: 576781 uJ, CPU cycles: 44196211 cycles
+Energy: 546629 uJ, CPU cycles: 42395450 cycles
+Energy: 595457 uJ, CPU cycles: 43235613 cycles
+Energy: 581908 uJ, CPU cycles: 43932819 cycles
+Energy: 591490 uJ, CPU cycles: 44379547 cycles
+Energy: 610961 uJ, CPU cycles: 45163438 cycles
+Energy: 617003 uJ, CPU cycles: 45380150 cycles
+Energy: 600584 uJ, CPU cycles: 44002528 cycles
+Energy: 591002 uJ, CPU cycles: 44146061 cycles
+Energy: 571166 uJ, CPU cycles: 44186055 cycles
+Energy: 588866 uJ, CPU cycles: 43729711 cycles
+Energy: 593626 uJ, CPU cycles: 43024870 cycles
+Energy: 569091 uJ, CPU cycles: 43714881 cycles
+Energy: 571653 uJ, CPU cycles: 43607120 cycles
+Energy: 596129 uJ, CPU cycles: 45181505 cycles
+Energy: 575865 uJ, CPU cycles: 43820166 cycles
+Energy: 544554 uJ, CPU cycles: 43048775 cycles
+Energy: 586363 uJ, CPU cycles: 44231506 cycles
+Energy: 570738 uJ, CPU cycles: 43630308 cycles
+Energy: 531859 uJ, CPU cycles: 43888988 cycles
+Energy: 600219 uJ, CPU cycles: 43598356 cycles
+Energy: 547240 uJ, CPU cycles: 43690405 cycles
+Energy: 580687 uJ, CPU cycles: 43651623 cycles
+Energy: 593260 uJ, CPU cycles: 43848175 cycles
+Energy: 551878 uJ, CPU cycles: 43922278 cycles
+Energy: 548460 uJ, CPU cycles: 43837082 cycles
+Energy: 607604 uJ, CPU cycles: 43916634 cycles
+Energy: 671629 uJ, CPU cycles: 44856956 cycles
+Energy: 615233 uJ, CPU cycles: 45555680 cycles
+Energy: 591612 uJ, CPU cycles: 44415711 cycles
+Energy: 595763 uJ, CPU cycles: 44108926 cycles
+Energy: 587523 uJ, CPU cycles: 42446691 cycles
+Energy: 591917 uJ, CPU cycles: 43014450 cycles
+Energy: 548094 uJ, CPU cycles: 43901990 cycles
+Energy: 547668 uJ, CPU cycles: 44098487 cycles
+Energy: 578245 uJ, CPU cycles: 44564559 cycles
+Energy: 533873 uJ, CPU cycles: 43684238 cycles
+Energy: 544798 uJ, CPU cycles: 43268209 cycles
+Energy: 534910 uJ, CPU cycles: 44559676 cycles
+Energy: 573607 uJ, CPU cycles: 44083148 cycles
+Energy: 589110 uJ, CPU cycles: 43634708 cycles
+Energy: 576353 uJ, CPU cycles: 43854244 cycles
+Energy: 580504 uJ, CPU cycles: 43816481 cycles
+Energy: 589171 uJ, CPU cycles: 43751014 cycles
+Energy: 579406 uJ, CPU cycles: 43987158 cycles
+📊 TLS Sample [801]: 4423 bytes
+Energy: 594786 uJ, CPU cycles: 43312800 cycles
+Energy: 576353 uJ, CPU cycles: 44108187 cycles
+Energy: 601622 uJ, CPU cycles: 43240903 cycles
+Energy: 590147 uJ, CPU cycles: 44108931 cycles
+Energy: 571104 uJ, CPU cycles: 43788639 cycles
+Energy: 579284 uJ, CPU cycles: 43972076 cycles
+Energy: 587401 uJ, CPU cycles: 43562922 cycles
+Energy: 589781 uJ, CPU cycles: 44345713 cycles
+Energy: 571532 uJ, CPU cycles: 44062074 cycles
+Energy: 543029 uJ, CPU cycles: 43452071 cycles
+Energy: 589781 uJ, CPU cycles: 43947695 cycles
+Energy: 536010 uJ, CPU cycles: 43711189 cycles
+Energy: 537230 uJ, CPU cycles: 44073114 cycles
+Energy: 580260 uJ, CPU cycles: 43712684 cycles
+Energy: 550109 uJ, CPU cycles: 42482320 cycles
+Energy: 578001 uJ, CPU cycles: 43737677 cycles
+Energy: 580016 uJ, CPU cycles: 43690536 cycles
+Energy: 591368 uJ, CPU cycles: 43269399 cycles
+Energy: 573241 uJ, CPU cycles: 44150662 cycles
+Energy: 582457 uJ, CPU cycles: 43355785 cycles
+Energy: 571348 uJ, CPU cycles: 43845906 cycles
+Energy: 583800 uJ, CPU cycles: 43538588 cycles
+Energy: 586119 uJ, CPU cycles: 43444845 cycles
+Energy: 580626 uJ, CPU cycles: 43711169 cycles
+Energy: 583922 uJ, CPU cycles: 43547386 cycles
+Energy: 583251 uJ, CPU cycles: 43808108 cycles
+Energy: 585875 uJ, CPU cycles: 43968158 cycles
+Energy: 593809 uJ, CPU cycles: 44151390 cycles
+Energy: 582091 uJ, CPU cycles: 43457915 cycles
+Energy: 567137 uJ, CPU cycles: 44243297 cycles
+Energy: 573240 uJ, CPU cycles: 44399422 cycles
+Energy: 582579 uJ, CPU cycles: 44434170 cycles
+Energy: 589293 uJ, CPU cycles: 44991717 cycles
+Energy: 545653 uJ, CPU cycles: 42527931 cycles
+Energy: 591551 uJ, CPU cycles: 42515100 cycles
+Energy: 576170 uJ, CPU cycles: 43936025 cycles
+Energy: 589781 uJ, CPU cycles: 43808666 cycles
+Energy: 576048 uJ, CPU cycles: 43770162 cycles
+Energy: 585142 uJ, CPU cycles: 44147263 cycles
+Energy: 578245 uJ, CPU cycles: 43799552 cycles
+Energy: 542846 uJ, CPU cycles: 44047569 cycles
+Energy: 542663 uJ, CPU cycles: 43672753 cycles
+Energy: 546385 uJ, CPU cycles: 43005450 cycles
+Energy: 588866 uJ, CPU cycles: 44035561 cycles
+Energy: 548216 uJ, CPU cycles: 44085157 cycles
+Energy: 574095 uJ, CPU cycles: 43521277 cycles
+Energy: 616210 uJ, CPU cycles: 43946414 cycles
+Energy: 578978 uJ, CPU cycles: 43624996 cycles
+Energy: 582640 uJ, CPU cycles: 44279484 cycles
+Energy: 543334 uJ, CPU cycles: 42893581 cycles
+📊 TLS Sample [851]: 4423 bytes
+Energy: 543883 uJ, CPU cycles: 43862582 cycles
+Energy: 581237 uJ, CPU cycles: 43263827 cycles
+Energy: 596617 uJ, CPU cycles: 44070755 cycles
+Energy: 584288 uJ, CPU cycles: 42806114 cycles
+Energy: 590819 uJ, CPU cycles: 43950619 cycles
+Energy: 547178 uJ, CPU cycles: 43605060 cycles
+Energy: 544920 uJ, CPU cycles: 43144776 cycles
+Energy: 577636 uJ, CPU cycles: 43447543 cycles
+Energy: 582762 uJ, CPU cycles: 43873966 cycles
+Energy: 609130 uJ, CPU cycles: 43391570 cycles
+Energy: 584288 uJ, CPU cycles: 44487507 cycles
+Energy: 593870 uJ, CPU cycles: 43657355 cycles
+Energy: 588804 uJ, CPU cycles: 43791908 cycles
+Energy: 592405 uJ, CPU cycles: 44942519 cycles
+Energy: 592650 uJ, CPU cycles: 43977263 cycles
+Energy: 545531 uJ, CPU cycles: 43430809 cycles
+Energy: 561156 uJ, CPU cycles: 42413063 cycles
+Energy: 576902 uJ, CPU cycles: 43577220 cycles
+Energy: 581297 uJ, CPU cycles: 43915430 cycles
+Energy: 579405 uJ, CPU cycles: 43891882 cycles
+Energy: 576048 uJ, CPU cycles: 43640007 cycles
+Energy: 568358 uJ, CPU cycles: 43507794 cycles
+Energy: 591918 uJ, CPU cycles: 43909886 cycles
+Energy: 593077 uJ, CPU cycles: 43388125 cycles
+Energy: 577147 uJ, CPU cycles: 43529864 cycles
+Energy: 584227 uJ, CPU cycles: 43560710 cycles
+Energy: 577635 uJ, CPU cycles: 43516414 cycles
+Energy: 623900 uJ, CPU cycles: 44113228 cycles
+Energy: 551390 uJ, CPU cycles: 43235562 cycles
+Energy: 601867 uJ, CPU cycles: 45539481 cycles
+Energy: 576292 uJ, CPU cycles: 44261680 cycles
+Energy: 591124 uJ, CPU cycles: 44322928 cycles
+Energy: 585204 uJ, CPU cycles: 44077856 cycles
+Energy: 587340 uJ, CPU cycles: 42961984 cycles
+Energy: 531005 uJ, CPU cycles: 42878688 cycles
+Energy: 534423 uJ, CPU cycles: 44439387 cycles
+Energy: 531614 uJ, CPU cycles: 43808157 cycles
+Energy: 595091 uJ, CPU cycles: 43829085 cycles
+Energy: 579771 uJ, CPU cycles: 43391889 cycles
+Energy: 570616 uJ, CPU cycles: 43518322 cycles
+Energy: 548888 uJ, CPU cycles: 43574744 cycles
+Energy: 524290 uJ, CPU cycles: 43479764 cycles
+Energy: 574645 uJ, CPU cycles: 43789892 cycles
+Energy: 539366 uJ, CPU cycles: 43643157 cycles
+Energy: 632932 uJ, CPU cycles: 44286435 cycles
+Energy: 587889 uJ, CPU cycles: 43657035 cycles
+Energy: 551451 uJ, CPU cycles: 43155104 cycles
+Energy: 578612 uJ, CPU cycles: 44026161 cycles
+Energy: 580504 uJ, CPU cycles: 44058245 cycles
+Energy: 647826 uJ, CPU cycles: 44617377 cycles
+📊 TLS Sample [901]: 4423 bytes
+Energy: 604796 uJ, CPU cycles: 44839817 cycles
+Energy: 576049 uJ, CPU cycles: 45388678 cycles
+Energy: 574523 uJ, CPU cycles: 44232887 cycles
+Energy: 574339 uJ, CPU cycles: 44080739 cycles
+Energy: 580931 uJ, CPU cycles: 44039181 cycles
+Energy: 580138 uJ, CPU cycles: 43580700 cycles
+Energy: 590270 uJ, CPU cycles: 43282315 cycles
+Energy: 584166 uJ, CPU cycles: 43680886 cycles
+Energy: 576170 uJ, CPU cycles: 44171637 cycles
+Energy: 584410 uJ, CPU cycles: 44077438 cycles
+Energy: 597227 uJ, CPU cycles: 43345710 cycles
+Energy: 598753 uJ, CPU cycles: 42864668 cycles
+Energy: 584227 uJ, CPU cycles: 43898493 cycles
+Energy: 565429 uJ, CPU cycles: 44424162 cycles
+Energy: 555663 uJ, CPU cycles: 44012098 cycles
+Energy: 603026 uJ, CPU cycles: 43001554 cycles
+Energy: 616210 uJ, CPU cycles: 43945835 cycles
+Energy: 587095 uJ, CPU cycles: 43390561 cycles
+Energy: 581053 uJ, CPU cycles: 42994819 cycles
+Energy: 586546 uJ, CPU cycles: 44455269 cycles
+Energy: 570799 uJ, CPU cycles: 44576085 cycles
+Energy: 528746 uJ, CPU cycles: 43696007 cycles
+Energy: 574644 uJ, CPU cycles: 43590614 cycles
+Energy: 540587 uJ, CPU cycles: 43715626 cycles
+Energy: 567626 uJ, CPU cycles: 43501321 cycles
+Energy: 565795 uJ, CPU cycles: 43429199 cycles
+Energy: 630247 uJ, CPU cycles: 45310114 cycles
+Energy: 587279 uJ, CPU cycles: 43808339 cycles
+Energy: 545287 uJ, CPU cycles: 42710048 cycles
+Energy: 582152 uJ, CPU cycles: 43719496 cycles
+Energy: 582213 uJ, CPU cycles: 43535327 cycles
+Energy: 547240 uJ, CPU cycles: 44047963 cycles
+Energy: 536925 uJ, CPU cycles: 43740873 cycles
+Energy: 568358 uJ, CPU cycles: 43913528 cycles
+Energy: 537108 uJ, CPU cycles: 43781176 cycles
+Energy: 583861 uJ, CPU cycles: 43801318 cycles
+Energy: 622801 uJ, CPU cycles: 44380639 cycles
+Energy: 583922 uJ, CPU cycles: 43473545 cycles
+Energy: 534300 uJ, CPU cycles: 43497969 cycles
+Energy: 572752 uJ, CPU cycles: 43544574 cycles
+Energy: 551696 uJ, CPU cycles: 44276863 cycles
+Energy: 576720 uJ, CPU cycles: 43792485 cycles
+Energy: 536192 uJ, CPU cycles: 43056340 cycles
+Energy: 536620 uJ, CPU cycles: 42994884 cycles
+Energy: 609679 uJ, CPU cycles: 43869243 cycles
+Energy: 573057 uJ, CPU cycles: 43999195 cycles
+Energy: 575377 uJ, CPU cycles: 44255119 cycles
+Energy: 543883 uJ, CPU cycles: 43928414 cycles
+Energy: 590208 uJ, CPU cycles: 43112165 cycles
+Energy: 566283 uJ, CPU cycles: 43962084 cycles
+📊 TLS Sample [951]: 4423 bytes
+Energy: 549071 uJ, CPU cycles: 42466690 cycles
+Energy: 590697 uJ, CPU cycles: 43830366 cycles
+Energy: 596190 uJ, CPU cycles: 43369082 cycles
+Energy: 583861 uJ, CPU cycles: 44622022 cycles
+Energy: 568907 uJ, CPU cycles: 44134475 cycles
+Energy: 590819 uJ, CPU cycles: 43858014 cycles
+Energy: 543761 uJ, CPU cycles: 43864740 cycles
+Energy: 563475 uJ, CPU cycles: 44702210 cycles
+Energy: 539794 uJ, CPU cycles: 44021791 cycles
+Energy: 539489 uJ, CPU cycles: 43714987 cycles
+Energy: 584715 uJ, CPU cycles: 44266858 cycles
+Energy: 570677 uJ, CPU cycles: 43697008 cycles
+Energy: 573729 uJ, CPU cycles: 42843509 cycles
+Energy: 555540 uJ, CPU cycles: 42673548 cycles
+Energy: 552001 uJ, CPU cycles: 43821292 cycles
+Energy: 587095 uJ, CPU cycles: 44417867 cycles
+Energy: 548216 uJ, CPU cycles: 43999567 cycles
+Energy: 544249 uJ, CPU cycles: 42631866 cycles
+Energy: 547545 uJ, CPU cycles: 43862236 cycles
+Energy: 584593 uJ, CPU cycles: 43681748 cycles
+Energy: 584044 uJ, CPU cycles: 43486082 cycles
+Energy: 579161 uJ, CPU cycles: 43779193 cycles
+Energy: 570128 uJ, CPU cycles: 43641753 cycles
+Energy: 586302 uJ, CPU cycles: 43637254 cycles
+Energy: 587279 uJ, CPU cycles: 44068809 cycles
+Energy: 550963 uJ, CPU cycles: 44018859 cycles
+Energy: 571593 uJ, CPU cycles: 43906186 cycles
+Energy: 581359 uJ, CPU cycles: 43795094 cycles
+Energy: 549315 uJ, CPU cycles: 43727617 cycles
+Energy: 586852 uJ, CPU cycles: 43550815 cycles
+Energy: 567503 uJ, CPU cycles: 44173498 cycles
+Energy: 552367 uJ, CPU cycles: 44067056 cycles
+Energy: 594481 uJ, CPU cycles: 43964406 cycles
+Energy: 586241 uJ, CPU cycles: 44127497 cycles
+Energy: 534606 uJ, CPU cycles: 43899845 cycles
+Energy: 590026 uJ, CPU cycles: 43807365 cycles
+Energy: 579954 uJ, CPU cycles: 44485735 cycles
+Energy: 593382 uJ, CPU cycles: 42820418 cycles
+Energy: 570921 uJ, CPU cycles: 43983964 cycles
+Energy: 579466 uJ, CPU cycles: 44839576 cycles
+Energy: 587462 uJ, CPU cycles: 43205815 cycles
+Energy: 578245 uJ, CPU cycles: 43899707 cycles
+Energy: 585082 uJ, CPU cycles: 44020919 cycles
+Energy: 555052 uJ, CPU cycles: 44659128 cycles
+Energy: 582152 uJ, CPU cycles: 43870985 cycles
+Energy: 613768 uJ, CPU cycles: 44303248 cycles
+Energy: 607665 uJ, CPU cycles: 45026485 cycles
+Energy: 591369 uJ, CPU cycles: 45042841 cycles
+Energy: 592406 uJ, CPU cycles: 43421927 cycles
+Energy: 550413 uJ, CPU cycles: 43615474 cycles
+📊 TLS Sample [1001]: 4423 bytes
+Energy: 588927 uJ, CPU cycles: 43849483 cycles
+Energy: 576231 uJ, CPU cycles: 44544961 cycles
+Energy: 573424 uJ, CPU cycles: 43771638 cycles
+Energy: 577269 uJ, CPU cycles: 42778691 cycles
+Energy: 585448 uJ, CPU cycles: 44020905 cycles
+Energy: 576781 uJ, CPU cycles: 43921998 cycles
+Energy: 566344 uJ, CPU cycles: 43685031 cycles
+Energy: 625669 uJ, CPU cycles: 44264953 cycles
+Energy: 548399 uJ, CPU cycles: 43840842 cycles
+Energy: 592527 uJ, CPU cycles: 43273147 cycles
+Energy: 596251 uJ, CPU cycles: 42534888 cycles
+Energy: 588072 uJ, CPU cycles: 44305312 cycles
+Energy: 580870 uJ, CPU cycles: 43820545 cycles
+Energy: 567259 uJ, CPU cycles: 44103554 cycles
+Energy: 575743 uJ, CPU cycles: 44023674 cycles
+Energy: 578245 uJ, CPU cycles: 44327451 cycles
+Energy: 563536 uJ, CPU cycles: 44018660 cycles
+Energy: 611876 uJ, CPU cycles: 45215854 cycles
+Energy: 616942 uJ, CPU cycles: 45566356 cycles
+Energy: 545409 uJ, CPU cycles: 42700249 cycles
+Energy: 581846 uJ, CPU cycles: 44925524 cycles
+Energy: 573179 uJ, CPU cycles: 43765619 cycles
+Energy: 602659 uJ, CPU cycles: 43854260 cycles
+Energy: 572935 uJ, CPU cycles: 44012272 cycles
+Energy: 583738 uJ, CPU cycles: 44613564 cycles
+Energy: 583555 uJ, CPU cycles: 44352828 cycles
+Energy: 540038 uJ, CPU cycles: 43344045 cycles
+Energy: 582457 uJ, CPU cycles: 42631298 cycles
+Energy: 591612 uJ, CPU cycles: 43702469 cycles
+Energy: 586120 uJ, CPU cycles: 44038908 cycles
+Energy: 574767 uJ, CPU cycles: 43859654 cycles
+Energy: 576171 uJ, CPU cycles: 44029731 cycles
+Energy: 584105 uJ, CPU cycles: 43995281 cycles
+Energy: 625792 uJ, CPU cycles: 44458377 cycles
+Energy: 584532 uJ, CPU cycles: 44487619 cycles
+Energy: 576719 uJ, CPU cycles: 44785691 cycles
+Energy: 585020 uJ, CPU cycles: 43358206 cycles
+Energy: 586485 uJ, CPU cycles: 43460485 cycles
+Energy: 533751 uJ, CPU cycles: 42804487 cycles
+Energy: 564207 uJ, CPU cycles: 43586573 cycles
+Energy: 582580 uJ, CPU cycles: 44007265 cycles
+Energy: 581297 uJ, CPU cycles: 43678619 cycles
+Energy: 576293 uJ, CPU cycles: 43706620 cycles
+Energy: 579528 uJ, CPU cycles: 43546313 cycles
+Energy: 530089 uJ, CPU cycles: 43499751 cycles
+Energy: 586668 uJ, CPU cycles: 44412380 cycles
+Energy: 544616 uJ, CPU cycles: 43244700 cycles
+Energy: 534972 uJ, CPU cycles: 43962279 cycles
+Energy: 584105 uJ, CPU cycles: 44150159 cycles
+Energy: 589293 uJ, CPU cycles: 44420317 cycles
+📊 TLS Sample [1051]: 4423 bytes
+Energy: 599181 uJ, CPU cycles: 43439921 cycles
+Energy: 594542 uJ, CPU cycles: 45753782 cycles
+Energy: 582334 uJ, CPU cycles: 44258165 cycles
+Energy: 577208 uJ, CPU cycles: 43558853 cycles
+Energy: 578551 uJ, CPU cycles: 43799639 cycles
+Energy: 587706 uJ, CPU cycles: 43585883 cycles
+Energy: 543212 uJ, CPU cycles: 43972600 cycles
+Energy: 578306 uJ, CPU cycles: 43784179 cycles
+Energy: 587340 uJ, CPU cycles: 43875869 cycles
+Energy: 540038 uJ, CPU cycles: 43368131 cycles
+Energy: 548583 uJ, CPU cycles: 44182369 cycles
+Energy: 580321 uJ, CPU cycles: 43733676 cycles
+Energy: 568053 uJ, CPU cycles: 44194813 cycles
+Energy: 572081 uJ, CPU cycles: 43827772 cycles
+Energy: 550963 uJ, CPU cycles: 42545628 cycles
+Energy: 576292 uJ, CPU cycles: 43801568 cycles
+Energy: 547117 uJ, CPU cycles: 43643927 cycles
+Energy: 584472 uJ, CPU cycles: 43845371 cycles
+Energy: 596617 uJ, CPU cycles: 44667501 cycles
+Energy: 567869 uJ, CPU cycles: 43972119 cycles
+Energy: 590025 uJ, CPU cycles: 43395038 cycles
+Energy: 582519 uJ, CPU cycles: 44087970 cycles
+Energy: 545347 uJ, CPU cycles: 43985082 cycles
+Energy: 543394 uJ, CPU cycles: 43865655 cycles
+Energy: 626951 uJ, CPU cycles: 44168222 cycles
+Energy: 553465 uJ, CPU cycles: 43662415 cycles
+Energy: 531066 uJ, CPU cycles: 44098685 cycles
+Energy: 580992 uJ, CPU cycles: 44230381 cycles
+Energy: 577513 uJ, CPU cycles: 43518564 cycles
+Energy: 591734 uJ, CPU cycles: 43291487 cycles
+Energy: 580565 uJ, CPU cycles: 44040124 cycles
+Energy: 591246 uJ, CPU cycles: 44159851 cycles
+Energy: 535887 uJ, CPU cycles: 42704169 cycles
+Energy: 593870 uJ, CPU cycles: 44988424 cycles
+Energy: 591185 uJ, CPU cycles: 43097257 cycles
+Energy: 580138 uJ, CPU cycles: 43891276 cycles
+Energy: 566038 uJ, CPU cycles: 43193777 cycles
+Energy: 589537 uJ, CPU cycles: 43451441 cycles
+Energy: 580992 uJ, CPU cycles: 43931532 cycles
+Energy: 579222 uJ, CPU cycles: 43652542 cycles
+Energy: 568297 uJ, CPU cycles: 43827338 cycles
+Energy: 577940 uJ, CPU cycles: 43905656 cycles
+Energy: 579161 uJ, CPU cycles: 44284790 cycles
+Energy: 586669 uJ, CPU cycles: 43935459 cycles
+Energy: 543517 uJ, CPU cycles: 43960893 cycles
+Energy: 587767 uJ, CPU cycles: 44017531 cycles
+Energy: 576354 uJ, CPU cycles: 44096186 cycles
+Energy: 583739 uJ, CPU cycles: 44046807 cycles
+Energy: 578978 uJ, CPU cycles: 44312206 cycles
+Energy: 586180 uJ, CPU cycles: 43211770 cycles
+📊 TLS Sample [1101]: 4423 bytes
+Energy: 587462 uJ, CPU cycles: 44176697 cycles
+Energy: 589659 uJ, CPU cycles: 43215566 cycles
+Energy: 586729 uJ, CPU cycles: 43884551 cycles
+Energy: 566771 uJ, CPU cycles: 43650854 cycles
+Energy: 575377 uJ, CPU cycles: 43848802 cycles
+Energy: 576232 uJ, CPU cycles: 43698267 cycles
+Energy: 589110 uJ, CPU cycles: 43031834 cycles
+Energy: 577269 uJ, CPU cycles: 44576451 cycles
+Energy: 589293 uJ, CPU cycles: 43376420 cycles
+Energy: 586364 uJ, CPU cycles: 44203720 cycles
+Energy: 578246 uJ, CPU cycles: 43764619 cycles
+Energy: 592406 uJ, CPU cycles: 43990801 cycles
+Energy: 613585 uJ, CPU cycles: 44644577 cycles
+Energy: 655516 uJ, CPU cycles: 45452541 cycles
+Energy: 631407 uJ, CPU cycles: 45851161 cycles
+Energy: 587522 uJ, CPU cycles: 43712979 cycles
+Energy: 588194 uJ, CPU cycles: 44453049 cycles
+Energy: 567320 uJ, CPU cycles: 43534189 cycles
+Energy: 582762 uJ, CPU cycles: 42856063 cycles
+Energy: 582457 uJ, CPU cycles: 43510682 cycles
+Energy: 582152 uJ, CPU cycles: 43744934 cycles
+Energy: 591612 uJ, CPU cycles: 43929578 cycles
+Energy: 588255 uJ, CPU cycles: 44256949 cycles
+Energy: 575316 uJ, CPU cycles: 43843257 cycles
+Energy: 576597 uJ, CPU cycles: 44189149 cycles
+Energy: 592162 uJ, CPU cycles: 43682767 cycles
+Energy: 590757 uJ, CPU cycles: 43463777 cycles
+Energy: 583311 uJ, CPU cycles: 43866417 cycles
+Energy: 593261 uJ, CPU cycles: 43776981 cycles
+Energy: 596190 uJ, CPU cycles: 43846857 cycles
+Energy: 580748 uJ, CPU cycles: 43707746 cycles
+Energy: 590636 uJ, CPU cycles: 43913678 cycles
+Energy: 576597 uJ, CPU cycles: 43344693 cycles
+Energy: 578368 uJ, CPU cycles: 44048909 cycles
+Energy: 604307 uJ, CPU cycles: 44554897 cycles
+Energy: 619627 uJ, CPU cycles: 44996184 cycles
+Energy: 644529 uJ, CPU cycles: 45352574 cycles
+Energy: 580077 uJ, CPU cycles: 42608356 cycles
+Energy: 556700 uJ, CPU cycles: 42711049 cycles
+Energy: 588377 uJ, CPU cycles: 43516402 cycles
+Energy: 592833 uJ, CPU cycles: 43355466 cycles
+Energy: 585936 uJ, CPU cycles: 43265998 cycles
+Energy: 574095 uJ, CPU cycles: 43950311 cycles
+Energy: 591429 uJ, CPU cycles: 43859771 cycles
+Energy: 598875 uJ, CPU cycles: 43174070 cycles
+Energy: 547240 uJ, CPU cycles: 42627598 cycles
+Energy: 620360 uJ, CPU cycles: 44447407 cycles
+Energy: 527037 uJ, CPU cycles: 43653513 cycles
+Energy: 591185 uJ, CPU cycles: 44126010 cycles
+Energy: 541319 uJ, CPU cycles: 42395968 cycles
+📊 TLS Sample [1151]: 4423 bytes
+Energy: 590025 uJ, CPU cycles: 43747046 cycles
+Energy: 534483 uJ, CPU cycles: 43891006 cycles
+Energy: 543395 uJ, CPU cycles: 42750467 cycles
+Energy: 572081 uJ, CPU cycles: 43016322 cycles
+Energy: 582029 uJ, CPU cycles: 43661651 cycles
+Energy: 580382 uJ, CPU cycles: 43969665 cycles
+Energy: 585020 uJ, CPU cycles: 43843635 cycles
+Energy: 574766 uJ, CPU cycles: 43912936 cycles
+Energy: 594359 uJ, CPU cycles: 43351436 cycles
+Energy: 591124 uJ, CPU cycles: 43603618 cycles
+Energy: 585814 uJ, CPU cycles: 43969882 cycles
+Energy: 581846 uJ, CPU cycles: 44613922 cycles
+Energy: 571959 uJ, CPU cycles: 43879425 cycles
+Energy: 586058 uJ, CPU cycles: 43935182 cycles
+Energy: 577208 uJ, CPU cycles: 43426421 cycles
+Energy: 570860 uJ, CPU cycles: 44304139 cycles
+Energy: 583861 uJ, CPU cycles: 43938794 cycles
+Energy: 575560 uJ, CPU cycles: 43942308 cycles
+Energy: 529662 uJ, CPU cycles: 43793117 cycles
+Energy: 548766 uJ, CPU cycles: 42986735 cycles
+Energy: 541685 uJ, CPU cycles: 43565746 cycles
+Energy: 537169 uJ, CPU cycles: 43786587 cycles
+Energy: 585631 uJ, CPU cycles: 43828052 cycles
+Energy: 579527 uJ, CPU cycles: 44293157 cycles
+Energy: 582884 uJ, CPU cycles: 43676002 cycles
+Energy: 577879 uJ, CPU cycles: 43940456 cycles
+Energy: 573119 uJ, CPU cycles: 43429900 cycles
+Energy: 578551 uJ, CPU cycles: 44608400 cycles
+Energy: 567259 uJ, CPU cycles: 43925790 cycles
+Energy: 588072 uJ, CPU cycles: 44109834 cycles
+Energy: 572631 uJ, CPU cycles: 44074455 cycles
+Energy: 580260 uJ, CPU cycles: 43865462 cycles
+Energy: 542540 uJ, CPU cycles: 43954945 cycles
+Energy: 569579 uJ, CPU cycles: 43439472 cycles
+Energy: 551207 uJ, CPU cycles: 42963151 cycles
+Energy: 584959 uJ, CPU cycles: 44028993 cycles
+Energy: 581603 uJ, CPU cycles: 43910215 cycles
+Energy: 535888 uJ, CPU cycles: 44131183 cycles
+Energy: 571654 uJ, CPU cycles: 43509515 cycles
+Energy: 550230 uJ, CPU cycles: 43720189 cycles
+Energy: 582701 uJ, CPU cycles: 44198404 cycles
+Energy: 578429 uJ, CPU cycles: 43788070 cycles
+Energy: 561827 uJ, CPU cycles: 42929070 cycles
+Energy: 583678 uJ, CPU cycles: 43991372 cycles
+Energy: 583128 uJ, CPU cycles: 43865775 cycles
+Energy: 565733 uJ, CPU cycles: 43720845 cycles
+Energy: 579039 uJ, CPU cycles: 43374461 cycles
+Energy: 580626 uJ, CPU cycles: 43504280 cycles
+Energy: 578795 uJ, CPU cycles: 44011496 cycles
+Energy: 549254 uJ, CPU cycles: 42472784 cycles
+📊 TLS Sample [1201]: 4423 bytes
+Energy: 585143 uJ, CPU cycles: 43730320 cycles
+Energy: 586608 uJ, CPU cycles: 44233357 cycles
+Energy: 589049 uJ, CPU cycles: 44185864 cycles
+Energy: 580016 uJ, CPU cycles: 44127685 cycles
+Energy: 541686 uJ, CPU cycles: 44607973 cycles
+Energy: 580992 uJ, CPU cycles: 44088905 cycles
+Energy: 543700 uJ, CPU cycles: 43024926 cycles
+Energy: 529235 uJ, CPU cycles: 44016552 cycles
+Energy: 579650 uJ, CPU cycles: 44760321 cycles
+Energy: 574278 uJ, CPU cycles: 43968173 cycles
+Energy: 592832 uJ, CPU cycles: 43822263 cycles
+Energy: 595824 uJ, CPU cycles: 43169370 cycles
+Energy: 588377 uJ, CPU cycles: 43760418 cycles
+Energy: 580992 uJ, CPU cycles: 43584368 cycles
+Energy: 542967 uJ, CPU cycles: 43135806 cycles
+Energy: 532591 uJ, CPU cycles: 43984890 cycles
+Energy: 583007 uJ, CPU cycles: 43919872 cycles
+Energy: 583433 uJ, CPU cycles: 43996442 cycles
+Energy: 580626 uJ, CPU cycles: 43695560 cycles
+Energy: 569579 uJ, CPU cycles: 43669444 cycles
+Energy: 587950 uJ, CPU cycles: 43917772 cycles
+Energy: 548827 uJ, CPU cycles: 43732388 cycles
+Energy: 573973 uJ, CPU cycles: 43581449 cycles
+Energy: 581053 uJ, CPU cycles: 43719604 cycles
+Energy: 573424 uJ, CPU cycles: 44045750 cycles
+Energy: 570616 uJ, CPU cycles: 43657055 cycles
+Energy: 543090 uJ, CPU cycles: 43183381 cycles
+Energy: 563841 uJ, CPU cycles: 44156371 cycles
+Energy: 551390 uJ, CPU cycles: 44090636 cycles
+Energy: 594847 uJ, CPU cycles: 43179240 cycles
+Energy: 621947 uJ, CPU cycles: 44687158 cycles
+Energy: 621886 uJ, CPU cycles: 45954681 cycles
+Energy: 584349 uJ, CPU cycles: 44761470 cycles
+Energy: 573363 uJ, CPU cycles: 43218121 cycles
+Energy: 576353 uJ, CPU cycles: 44544773 cycles
+Energy: 573424 uJ, CPU cycles: 43771817 cycles
+Energy: 573180 uJ, CPU cycles: 43815042 cycles
+Energy: 580748 uJ, CPU cycles: 42653459 cycles
+Energy: 552550 uJ, CPU cycles: 43435216 cycles
+Energy: 543700 uJ, CPU cycles: 44175638 cycles
+Energy: 577025 uJ, CPU cycles: 45155587 cycles
+Energy: 576842 uJ, CPU cycles: 43970796 cycles
+Energy: 585448 uJ, CPU cycles: 44205270 cycles
+Energy: 586852 uJ, CPU cycles: 44119101 cycles
+Energy: 552306 uJ, CPU cycles: 43834541 cycles
+Energy: 574706 uJ, CPU cycles: 43839828 cycles
+Energy: 545042 uJ, CPU cycles: 43364139 cycles
+Energy: 535765 uJ, CPU cycles: 42920991 cycles
+Energy: 626036 uJ, CPU cycles: 44289842 cycles
+Energy: 539244 uJ, CPU cycles: 43693589 cycles
+📊 TLS Sample [1251]: 4423 bytes
+Energy: 537657 uJ, CPU cycles: 43923787 cycles
+Energy: 597532 uJ, CPU cycles: 43682796 cycles
+Energy: 620726 uJ, CPU cycles: 45243471 cycles
+Energy: 609618 uJ, CPU cycles: 45349190 cycles
+Energy: 587340 uJ, CPU cycles: 44811290 cycles
+Energy: 548277 uJ, CPU cycles: 43357966 cycles
+Energy: 558165 uJ, CPU cycles: 42979860 cycles
+Energy: 533568 uJ, CPU cycles: 43582959 cycles
+Energy: 539610 uJ, CPU cycles: 43460411 cycles
+Energy: 588255 uJ, CPU cycles: 43733183 cycles
+Energy: 540099 uJ, CPU cycles: 43567575 cycles
+Energy: 541930 uJ, CPU cycles: 42867113 cycles
+Energy: 612974 uJ, CPU cycles: 44204403 cycles
+Energy: 581541 uJ, CPU cycles: 44469777 cycles
+Energy: 578734 uJ, CPU cycles: 44566924 cycles
+Energy: 578917 uJ, CPU cycles: 43778683 cycles
+Energy: 567138 uJ, CPU cycles: 43348018 cycles
+Energy: 552794 uJ, CPU cycles: 42666478 cycles
+Energy: 540282 uJ, CPU cycles: 43975384 cycles
+Energy: 581358 uJ, CPU cycles: 43870215 cycles
+Energy: 591795 uJ, CPU cycles: 44536447 cycles
+Energy: 578185 uJ, CPU cycles: 45313516 cycles
+Energy: 549376 uJ, CPU cycles: 43165386 cycles
+Energy: 592162 uJ, CPU cycles: 43308250 cycles
+Energy: 582091 uJ, CPU cycles: 43752376 cycles
+Energy: 576109 uJ, CPU cycles: 44475262 cycles
+Energy: 548033 uJ, CPU cycles: 43686744 cycles
+Energy: 628233 uJ, CPU cycles: 44630797 cycles
+Energy: 539183 uJ, CPU cycles: 43691874 cycles
+Energy: 534606 uJ, CPU cycles: 42863036 cycles
+Energy: 546019 uJ, CPU cycles: 43870191 cycles
+Energy: 579711 uJ, CPU cycles: 43719723 cycles
+Energy: 550353 uJ, CPU cycles: 43639103 cycles
+Energy: 592467 uJ, CPU cycles: 42861075 cycles
+Energy: 574706 uJ, CPU cycles: 43062964 cycles
+Energy: 578306 uJ, CPU cycles: 44540829 cycles
+Energy: 572204 uJ, CPU cycles: 43720791 cycles
+Energy: 579650 uJ, CPU cycles: 43812414 cycles
+Energy: 613707 uJ, CPU cycles: 45697926 cycles
+Energy: 588194 uJ, CPU cycles: 44920576 cycles
+Energy: 584044 uJ, CPU cycles: 44022202 cycles
+Energy: 583616 uJ, CPU cycles: 43800790 cycles
+Energy: 612792 uJ, CPU cycles: 44427429 cycles
+Energy: 558104 uJ, CPU cycles: 43142261 cycles
+Energy: 569213 uJ, CPU cycles: 44004789 cycles
+Energy: 622679 uJ, CPU cycles: 44253777 cycles
+Energy: 583616 uJ, CPU cycles: 44117182 cycles
+Energy: 531249 uJ, CPU cycles: 43712909 cycles
+Energy: 546752 uJ, CPU cycles: 42640474 cycles
+Energy: 572569 uJ, CPU cycles: 44068572 cycles
+📊 TLS Sample [1301]: 4423 bytes
+Energy: 580992 uJ, CPU cycles: 44919273 cycles
+Energy: 585936 uJ, CPU cycles: 43909976 cycles
+Energy: 580687 uJ, CPU cycles: 44350782 cycles
+Energy: 572997 uJ, CPU cycles: 43804589 cycles
+Energy: 574584 uJ, CPU cycles: 44156379 cycles
+Energy: 580748 uJ, CPU cycles: 43811215 cycles
+Energy: 593261 uJ, CPU cycles: 43470525 cycles
+Energy: 581114 uJ, CPU cycles: 43197556 cycles
+Energy: 578978 uJ, CPU cycles: 43761536 cycles
+Energy: 569335 uJ, CPU cycles: 44554317 cycles
+Energy: 574339 uJ, CPU cycles: 43673479 cycles
+Energy: 587706 uJ, CPU cycles: 42786483 cycles
+Energy: 570555 uJ, CPU cycles: 43594955 cycles
+Energy: 576048 uJ, CPU cycles: 44008072 cycles
+Energy: 597166 uJ, CPU cycles: 43943048 cycles
+Energy: 580260 uJ, CPU cycles: 43768753 cycles
+Energy: 593200 uJ, CPU cycles: 44007257 cycles
+Energy: 593626 uJ, CPU cycles: 45054616 cycles
+Energy: 582762 uJ, CPU cycles: 44444468 cycles
+Energy: 579527 uJ, CPU cycles: 45658913 cycles
+Energy: 590391 uJ, CPU cycles: 43496558 cycles
+Energy: 531126 uJ, CPU cycles: 43610257 cycles
+Energy: 579833 uJ, CPU cycles: 43452718 cycles
+Energy: 575194 uJ, CPU cycles: 44329066 cycles
+Energy: 587157 uJ, CPU cycles: 43898506 cycles
+Energy: 589049 uJ, CPU cycles: 43083813 cycles
+Energy: 544249 uJ, CPU cycles: 43789474 cycles
+Energy: 533752 uJ, CPU cycles: 43989927 cycles
+Energy: 533385 uJ, CPU cycles: 43794795 cycles
+Energy: 572814 uJ, CPU cycles: 44157812 cycles
+Energy: 592588 uJ, CPU cycles: 45206953 cycles
+Energy: 542540 uJ, CPU cycles: 43773818 cycles
+Energy: 591856 uJ, CPU cycles: 43721980 cycles
+Energy: 588317 uJ, CPU cycles: 44020123 cycles
+Energy: 589171 uJ, CPU cycles: 44919344 cycles
+Energy: 576292 uJ, CPU cycles: 44296951 cycles
+Energy: 593138 uJ, CPU cycles: 44279713 cycles
+Energy: 596556 uJ, CPU cycles: 43678777 cycles
+Energy: 586851 uJ, CPU cycles: 44353714 cycles
+Energy: 580443 uJ, CPU cycles: 44193867 cycles
+Energy: 550292 uJ, CPU cycles: 43993334 cycles
+Energy: 546690 uJ, CPU cycles: 44111674 cycles
+Energy: 537657 uJ, CPU cycles: 43665894 cycles
+Energy: 594969 uJ, CPU cycles: 43183521 cycles
+Energy: 578917 uJ, CPU cycles: 43938589 cycles
+Energy: 573973 uJ, CPU cycles: 43854309 cycles
+Energy: 590941 uJ, CPU cycles: 43974176 cycles
+Energy: 601377 uJ, CPU cycles: 44460731 cycles
+Energy: 656676 uJ, CPU cycles: 45075688 cycles
+Energy: 594054 uJ, CPU cycles: 45326064 cycles
+📊 TLS Sample [1351]: 4423 bytes
+Energy: 558348 uJ, CPU cycles: 43367429 cycles
+Energy: 539244 uJ, CPU cycles: 43967548 cycles
+Energy: 592162 uJ, CPU cycles: 44016748 cycles
+Energy: 580992 uJ, CPU cycles: 43783182 cycles
+Energy: 578368 uJ, CPU cycles: 43284811 cycles
+Energy: 574889 uJ, CPU cycles: 43971125 cycles
+Energy: 578062 uJ, CPU cycles: 45431470 cycles
+Energy: 586303 uJ, CPU cycles: 44217657 cycles
+Energy: 569640 uJ, CPU cycles: 44002862 cycles
+Energy: 591857 uJ, CPU cycles: 44164229 cycles
+Energy: 584715 uJ, CPU cycles: 44188020 cycles
+Energy: 574706 uJ, CPU cycles: 43700440 cycles
+Energy: 590758 uJ, CPU cycles: 43686999 cycles
+Energy: 574644 uJ, CPU cycles: 43443536 cycles
+Energy: 628111 uJ, CPU cycles: 43756852 cycles
+Energy: 589903 uJ, CPU cycles: 44808039 cycles
+Energy: 589110 uJ, CPU cycles: 44171109 cycles
+Energy: 590025 uJ, CPU cycles: 43995463 cycles
+Energy: 591124 uJ, CPU cycles: 43910858 cycles
+Energy: 653135 uJ, CPU cycles: 44305819 cycles
+Energy: 629698 uJ, CPU cycles: 44920217 cycles
+Energy: 619506 uJ, CPU cycles: 45023074 cycles
+Energy: 539427 uJ, CPU cycles: 43361761 cycles
+Energy: 572386 uJ, CPU cycles: 43920231 cycles
+Energy: 542418 uJ, CPU cycles: 43701279 cycles
+Energy: 581785 uJ, CPU cycles: 43901855 cycles
+Energy: 531371 uJ, CPU cycles: 43900269 cycles
+Energy: 578368 uJ, CPU cycles: 43926584 cycles
+Energy: 580748 uJ, CPU cycles: 43511538 cycles
+Energy: 525755 uJ, CPU cycles: 43830156 cycles
+Energy: 578307 uJ, CPU cycles: 43718775 cycles
+Energy: 592101 uJ, CPU cycles: 44246909 cycles
+Energy: 573058 uJ, CPU cycles: 43833881 cycles
+Energy: 589293 uJ, CPU cycles: 43159515 cycles
+Energy: 572142 uJ, CPU cycles: 43734302 cycles
+Energy: 592772 uJ, CPU cycles: 44482340 cycles
+Energy: 586242 uJ, CPU cycles: 43917597 cycles
+Energy: 580443 uJ, CPU cycles: 43837229 cycles
+Energy: 585204 uJ, CPU cycles: 42917017 cycles
+Energy: 526549 uJ, CPU cycles: 43421653 cycles
+Energy: 535033 uJ, CPU cycles: 43880618 cycles
+Energy: 546507 uJ, CPU cycles: 43574693 cycles
+Energy: 575072 uJ, CPU cycles: 43474787 cycles
+Energy: 588499 uJ, CPU cycles: 43909274 cycles
+Energy: 584593 uJ, CPU cycles: 43598238 cycles
+Energy: 535277 uJ, CPU cycles: 43323554 cycles
+Energy: 535643 uJ, CPU cycles: 43581682 cycles
+Energy: 588805 uJ, CPU cycles: 45873361 cycles
+Energy: 571959 uJ, CPU cycles: 43826515 cycles
+Energy: 570067 uJ, CPU cycles: 43817237 cycles
+📊 TLS Sample [1401]: 4423 bytes
+Energy: 594908 uJ, CPU cycles: 42400765 cycles
+Energy: 584044 uJ, CPU cycles: 43720543 cycles
+Energy: 584166 uJ, CPU cycles: 44522832 cycles
+Energy: 547911 uJ, CPU cycles: 43522598 cycles
+Energy: 581603 uJ, CPU cycles: 43486766 cycles
+Energy: 547545 uJ, CPU cycles: 43768511 cycles
+Energy: 589537 uJ, CPU cycles: 43822097 cycles
+Energy: 541563 uJ, CPU cycles: 43416468 cycles
+Energy: 581663 uJ, CPU cycles: 43930348 cycles
+Energy: 533812 uJ, CPU cycles: 42750159 cycles
+Energy: 576415 uJ, CPU cycles: 43814415 cycles
+Energy: 540220 uJ, CPU cycles: 43699326 cycles
+Energy: 584532 uJ, CPU cycles: 44128854 cycles
+Energy: 536803 uJ, CPU cycles: 43713519 cycles
+Energy: 551756 uJ, CPU cycles: 43892775 cycles
+Energy: 587462 uJ, CPU cycles: 44546531 cycles
+Energy: 581236 uJ, CPU cycles: 43958587 cycles
+Energy: 584959 uJ, CPU cycles: 44189210 cycles
+Energy: 580870 uJ, CPU cycles: 43882144 cycles
+Energy: 578612 uJ, CPU cycles: 43634851 cycles
+Energy: 534178 uJ, CPU cycles: 43409713 cycles
+Energy: 550780 uJ, CPU cycles: 43765877 cycles
+Energy: 552794 uJ, CPU cycles: 43739900 cycles
+Energy: 544188 uJ, CPU cycles: 42983942 cycles
+Energy: 567809 uJ, CPU cycles: 43623613 cycles
+Energy: 592528 uJ, CPU cycles: 42986074 cycles
+Energy: 732053 uJ, CPU cycles: 46693838 cycles
+Energy: 634215 uJ, CPU cycles: 47699504 cycles
+Energy: 594236 uJ, CPU cycles: 45614143 cycles
+Energy: 539245 uJ, CPU cycles: 43845243 cycles
+Energy: 539305 uJ, CPU cycles: 43791688 cycles
+Energy: 587828 uJ, CPU cycles: 43817099 cycles
+Energy: 556761 uJ, CPU cycles: 42562258 cycles
+Energy: 590452 uJ, CPU cycles: 43812745 cycles
+Energy: 571349 uJ, CPU cycles: 43618909 cycles
+Energy: 593016 uJ, CPU cycles: 43592916 cycles
+Energy: 592833 uJ, CPU cycles: 44580618 cycles
+Energy: 595274 uJ, CPU cycles: 43959064 cycles
+Energy: 546385 uJ, CPU cycles: 44283739 cycles
+Energy: 551757 uJ, CPU cycles: 43860552 cycles
+Energy: 557372 uJ, CPU cycles: 42730409 cycles
+Energy: 590636 uJ, CPU cycles: 43450764 cycles
+Energy: 579039 uJ, CPU cycles: 44175365 cycles
+Energy: 599485 uJ, CPU cycles: 43457833 cycles
+Energy: 581847 uJ, CPU cycles: 43419425 cycles
+Energy: 596556 uJ, CPU cycles: 43020248 cycles
+Energy: 587950 uJ, CPU cycles: 43809221 cycles
+Energy: 570677 uJ, CPU cycles: 43842170 cycles
+Energy: 577635 uJ, CPU cycles: 44165758 cycles
+Energy: 583189 uJ, CPU cycles: 43648549 cycles
+📊 TLS Sample [1451]: 4423 bytes
+Energy: 548033 uJ, CPU cycles: 43788897 cycles
+Energy: 537719 uJ, CPU cycles: 43515690 cycles
+Energy: 634337 uJ, CPU cycles: 44247126 cycles
+Energy: 578795 uJ, CPU cycles: 43770110 cycles
+Energy: 581053 uJ, CPU cycles: 43581222 cycles
+Energy: 575926 uJ, CPU cycles: 43576977 cycles
+Energy: 543211 uJ, CPU cycles: 44493236 cycles
+Energy: 582213 uJ, CPU cycles: 43654035 cycles
+Energy: 542052 uJ, CPU cycles: 43634331 cycles
+Energy: 582884 uJ, CPU cycles: 44632678 cycles
+Energy: 590086 uJ, CPU cycles: 44366832 cycles
+Energy: 577330 uJ, CPU cycles: 43638598 cycles
+Energy: 578063 uJ, CPU cycles: 44009044 cycles
+Energy: 583800 uJ, CPU cycles: 43546475 cycles
+Energy: 609495 uJ, CPU cycles: 44239598 cycles
+Energy: 645689 uJ, CPU cycles: 45646213 cycles
+Energy: 574278 uJ, CPU cycles: 45063801 cycles
+Energy: 554992 uJ, CPU cycles: 43912009 cycles
+Energy: 540709 uJ, CPU cycles: 42631999 cycles
+Energy: 591917 uJ, CPU cycles: 43971083 cycles
+Energy: 597411 uJ, CPU cycles: 43924418 cycles
+Energy: 583129 uJ, CPU cycles: 44336550 cycles
+Energy: 687865 uJ, CPU cycles: 51989961 cycles
+Energy: 586607 uJ, CPU cycles: 43743186 cycles
+Energy: 579710 uJ, CPU cycles: 44189671 cycles
+Energy: 578673 uJ, CPU cycles: 43542787 cycles
+Energy: 581847 uJ, CPU cycles: 43093731 cycles
+Energy: 588683 uJ, CPU cycles: 43436983 cycles
+Energy: 581541 uJ, CPU cycles: 43931978 cycles
+Energy: 586364 uJ, CPU cycles: 44351405 cycles
+Energy: 537352 uJ, CPU cycles: 44017679 cycles
+Energy: 536192 uJ, CPU cycles: 42649916 cycles
+Energy: 593687 uJ, CPU cycles: 43027680 cycles
+Energy: 580992 uJ, CPU cycles: 44438881 cycles
+Energy: 544310 uJ, CPU cycles: 43654365 cycles
+Energy: 578673 uJ, CPU cycles: 43992397 cycles
+Energy: 595458 uJ, CPU cycles: 43805185 cycles
+Energy: 611509 uJ, CPU cycles: 44397388 cycles
+Energy: 576903 uJ, CPU cycles: 44432344 cycles
+Energy: 589232 uJ, CPU cycles: 43570767 cycles
+Energy: 587157 uJ, CPU cycles: 43530012 cycles
+Energy: 576537 uJ, CPU cycles: 45839012 cycles
+Energy: 537046 uJ, CPU cycles: 44028875 cycles
+Energy: 531798 uJ, CPU cycles: 43710418 cycles
+Energy: 580016 uJ, CPU cycles: 42609019 cycles
+Energy: 575987 uJ, CPU cycles: 43857706 cycles
+Energy: 575438 uJ, CPU cycles: 43609071 cycles
+Energy: 588560 uJ, CPU cycles: 44402999 cycles
+Energy: 583494 uJ, CPU cycles: 43602089 cycles
+Energy: 574462 uJ, CPU cycles: 43952326 cycles
+📊 TLS Sample [1501]: 4423 bytes
+Energy: 585936 uJ, CPU cycles: 43524436 cycles
+Energy: 542174 uJ, CPU cycles: 42593167 cycles
+Energy: 592650 uJ, CPU cycles: 43681161 cycles
+Energy: 587950 uJ, CPU cycles: 42986286 cycles
+Energy: 570433 uJ, CPU cycles: 44390130 cycles
+Energy: 637266 uJ, CPU cycles: 44250166 cycles
+Energy: 527953 uJ, CPU cycles: 43603547 cycles
+Energy: 625914 uJ, CPU cycles: 44120190 cycles
+Energy: 571287 uJ, CPU cycles: 44111873 cycles
+Energy: 570372 uJ, CPU cycles: 44242851 cycles
+Energy: 569762 uJ, CPU cycles: 43905122 cycles
+Energy: 583617 uJ, CPU cycles: 43727457 cycles
+Energy: 570128 uJ, CPU cycles: 43904202 cycles
+Energy: 548399 uJ, CPU cycles: 44164479 cycles
+Energy: 581298 uJ, CPU cycles: 43721147 cycles
+Energy: 534545 uJ, CPU cycles: 43474489 cycles
+Energy: 547117 uJ, CPU cycles: 44053301 cycles
+Energy: 572692 uJ, CPU cycles: 43873479 cycles
+Energy: 586730 uJ, CPU cycles: 44212180 cycles
+Energy: 592589 uJ, CPU cycles: 43838467 cycles
+Energy: 586424 uJ, CPU cycles: 42982237 cycles
+Energy: 580259 uJ, CPU cycles: 44076920 cycles
+Energy: 589720 uJ, CPU cycles: 44398943 cycles
+Energy: 580137 uJ, CPU cycles: 43728497 cycles
+Energy: 573607 uJ, CPU cycles: 43622148 cycles
+Energy: 584776 uJ, CPU cycles: 44214512 cycles
+Energy: 538146 uJ, CPU cycles: 42395742 cycles
+Energy: 555784 uJ, CPU cycles: 42958174 cycles
+Energy: 582030 uJ, CPU cycles: 43645320 cycles
+Energy: 573180 uJ, CPU cycles: 43522406 cycles
+Energy: 593688 uJ, CPU cycles: 47257285 cycles
+Energy: 529783 uJ, CPU cycles: 43688099 cycles
+Energy: 576842 uJ, CPU cycles: 43920724 cycles
+Energy: 571532 uJ, CPU cycles: 43828708 cycles
+Energy: 552611 uJ, CPU cycles: 42550815 cycles
+Energy: 586547 uJ, CPU cycles: 43655128 cycles
+Energy: 538512 uJ, CPU cycles: 43736820 cycles
+Energy: 536071 uJ, CPU cycles: 43544563 cycles
+Energy: 587889 uJ, CPU cycles: 43426337 cycles
+Energy: 548033 uJ, CPU cycles: 43552067 cycles
+Energy: 572936 uJ, CPU cycles: 44052187 cycles
+Energy: 583006 uJ, CPU cycles: 44086050 cycles
+Energy: 582518 uJ, CPU cycles: 44203327 cycles
+Energy: 576231 uJ, CPU cycles: 43583087 cycles
+Energy: 581602 uJ, CPU cycles: 43528682 cycles
+Energy: 588621 uJ, CPU cycles: 44037082 cycles
+Energy: 548644 uJ, CPU cycles: 43999826 cycles
+Energy: 532469 uJ, CPU cycles: 43575379 cycles
+Energy: 539489 uJ, CPU cycles: 43382837 cycles
+Energy: 552855 uJ, CPU cycles: 43000724 cycles
+📊 TLS Sample [1551]: 4423 bytes
+Energy: 596983 uJ, CPU cycles: 44096356 cycles
+Energy: 540465 uJ, CPU cycles: 42430614 cycles
+Energy: 579833 uJ, CPU cycles: 43387366 cycles
+Energy: 639097 uJ, CPU cycles: 45484497 cycles
+Energy: 583494 uJ, CPU cycles: 43811094 cycles
+Energy: 566099 uJ, CPU cycles: 44138592 cycles
+Energy: 580016 uJ, CPU cycles: 43952996 cycles
+Energy: 593810 uJ, CPU cycles: 42730051 cycles
+Energy: 587279 uJ, CPU cycles: 43500481 cycles
+Energy: 585204 uJ, CPU cycles: 43799503 cycles
+Energy: 587767 uJ, CPU cycles: 43803347 cycles
+Energy: 574462 uJ, CPU cycles: 43762603 cycles
+Energy: 588499 uJ, CPU cycles: 43394045 cycles
+Energy: 537413 uJ, CPU cycles: 43681210 cycles
+Energy: 600890 uJ, CPU cycles: 44325867 cycles
+Energy: 599303 uJ, CPU cycles: 43815428 cycles
+Energy: 584471 uJ, CPU cycles: 44230660 cycles
+Energy: 581969 uJ, CPU cycles: 44636277 cycles
+Energy: 569273 uJ, CPU cycles: 43979545 cycles
+Energy: 581419 uJ, CPU cycles: 43008773 cycles
+Energy: 568358 uJ, CPU cycles: 43671247 cycles
+Energy: 582579 uJ, CPU cycles: 43916603 cycles
+Energy: 669554 uJ, CPU cycles: 46125983 cycles
+Energy: 596373 uJ, CPU cycles: 43710234 cycles
+Energy: 585143 uJ, CPU cycles: 44243227 cycles
+Energy: 594542 uJ, CPU cycles: 43787931 cycles
+Energy: 587767 uJ, CPU cycles: 43524209 cycles
+Energy: 580687 uJ, CPU cycles: 44522286 cycles
+Energy: 578612 uJ, CPU cycles: 43695494 cycles
+Energy: 570433 uJ, CPU cycles: 42995291 cycles
+Energy: 571898 uJ, CPU cycles: 43780101 cycles
+Energy: 578246 uJ, CPU cycles: 43630213 cycles
+Energy: 620237 uJ, CPU cycles: 43503356 cycles
+Energy: 615477 uJ, CPU cycles: 44407677 cycles
+Energy: 585448 uJ, CPU cycles: 44527394 cycles
+Energy: 552489 uJ, CPU cycles: 44775406 cycles
+Energy: 583312 uJ, CPU cycles: 44008171 cycles
+Energy: 581236 uJ, CPU cycles: 44327709 cycles
+Energy: 556578 uJ, CPU cycles: 43577397 cycles
+Energy: 575133 uJ, CPU cycles: 44287832 cycles
+Energy: 569396 uJ, CPU cycles: 43776689 cycles
+Energy: 545226 uJ, CPU cycles: 43448455 cycles
+Energy: 565062 uJ, CPU cycles: 43931921 cycles
+Energy: 538085 uJ, CPU cycles: 43690565 cycles
+Energy: 546690 uJ, CPU cycles: 43245230 cycles
+Energy: 585264 uJ, CPU cycles: 43704079 cycles
+Energy: 591734 uJ, CPU cycles: 42870267 cycles
+Energy: 575560 uJ, CPU cycles: 43553763 cycles
+Energy: 596984 uJ, CPU cycles: 42603032 cycles
+Energy: 539672 uJ, CPU cycles: 44208509 cycles
+📊 TLS Sample [1601]: 4423 bytes
+Energy: 578307 uJ, CPU cycles: 43385130 cycles
+Energy: 538756 uJ, CPU cycles: 44828410 cycles
+Energy: 553039 uJ, CPU cycles: 43172352 cycles
+Energy: 595641 uJ, CPU cycles: 44393944 cycles
+Energy: 611754 uJ, CPU cycles: 44479092 cycles
+Energy: 647643 uJ, CPU cycles: 45825737 cycles
+Energy: 624877 uJ, CPU cycles: 44293005 cycles
+Energy: 535460 uJ, CPU cycles: 43567571 cycles
+Energy: 546263 uJ, CPU cycles: 43626890 cycles
+Energy: 573180 uJ, CPU cycles: 43600295 cycles
+Energy: 584288 uJ, CPU cycles: 44365154 cycles
+Energy: 529967 uJ, CPU cycles: 43713277 cycles
+Energy: 575316 uJ, CPU cycles: 43903026 cycles
+Energy: 578795 uJ, CPU cycles: 44073427 cycles
+Energy: 568235 uJ, CPU cycles: 43967922 cycles
+Energy: 597045 uJ, CPU cycles: 43171688 cycles
+Energy: 573913 uJ, CPU cycles: 45365535 cycles
+Energy: 578734 uJ, CPU cycles: 44140001 cycles
+Energy: 530760 uJ, CPU cycles: 43312981 cycles
+Energy: 584654 uJ, CPU cycles: 43853892 cycles
+Energy: 587095 uJ, CPU cycles: 43656887 cycles
+Energy: 583189 uJ, CPU cycles: 44177909 cycles
+Energy: 579528 uJ, CPU cycles: 43178320 cycles
+Energy: 577513 uJ, CPU cycles: 44148769 cycles
+Energy: 531615 uJ, CPU cycles: 43658818 cycles
+Energy: 570494 uJ, CPU cycles: 43850533 cycles
+Energy: 588255 uJ, CPU cycles: 43985098 cycles
+Energy: 537657 uJ, CPU cycles: 43774907 cycles
+Energy: 587829 uJ, CPU cycles: 43977608 cycles
+Energy: 573485 uJ, CPU cycles: 44309933 cycles
+Energy: 602171 uJ, CPU cycles: 42718143 cycles
+Energy: 561889 uJ, CPU cycles: 43891297 cycles
+Energy: 562498 uJ, CPU cycles: 43644266 cycles
+Energy: 585386 uJ, CPU cycles: 43532171 cycles
+Energy: 579832 uJ, CPU cycles: 43687493 cycles
+Energy: 582213 uJ, CPU cycles: 43913456 cycles
+Energy: 585387 uJ, CPU cycles: 44351815 cycles
+Energy: 582518 uJ, CPU cycles: 43734816 cycles
+Energy: 585264 uJ, CPU cycles: 43006537 cycles
+Energy: 576963 uJ, CPU cycles: 43810085 cycles
+Energy: 574339 uJ, CPU cycles: 44295842 cycles
+Energy: 575499 uJ, CPU cycles: 44183419 cycles
+Energy: 577025 uJ, CPU cycles: 43612161 cycles
+Energy: 588988 uJ, CPU cycles: 42958297 cycles
+Energy: 586791 uJ, CPU cycles: 42875851 cycles
+Energy: 547057 uJ, CPU cycles: 42789675 cycles
+Energy: 564757 uJ, CPU cycles: 43282309 cycles
+Energy: 545165 uJ, CPU cycles: 42894555 cycles
+Energy: 582518 uJ, CPU cycles: 45232161 cycles
+Energy: 586119 uJ, CPU cycles: 44178353 cycles
+📊 TLS Sample [1651]: 4423 bytes
+Energy: 554137 uJ, CPU cycles: 43106378 cycles
+Energy: 539794 uJ, CPU cycles: 43739742 cycles
+Energy: 585936 uJ, CPU cycles: 44826393 cycles
+Energy: 590147 uJ, CPU cycles: 43658680 cycles
+Energy: 584654 uJ, CPU cycles: 43214978 cycles
+Energy: 586852 uJ, CPU cycles: 43633728 cycles
+Energy: 589110 uJ, CPU cycles: 43999079 cycles
+Energy: 582335 uJ, CPU cycles: 43937360 cycles
+Energy: 571288 uJ, CPU cycles: 43926970 cycles
+Energy: 583312 uJ, CPU cycles: 43457236 cycles
+Energy: 574279 uJ, CPU cycles: 43820845 cycles
+Energy: 533446 uJ, CPU cycles: 43996734 cycles
+Energy: 582824 uJ, CPU cycles: 43863950 cycles
+Energy: 584593 uJ, CPU cycles: 44086061 cycles
+Energy: 535765 uJ, CPU cycles: 43811267 cycles
+Energy: 553404 uJ, CPU cycles: 43979395 cycles
+Energy: 542907 uJ, CPU cycles: 44048460 cycles
+Energy: 578673 uJ, CPU cycles: 44103127 cycles
+Energy: 584288 uJ, CPU cycles: 43903178 cycles
+Energy: 593870 uJ, CPU cycles: 43939117 cycles
+Energy: 579527 uJ, CPU cycles: 44167544 cycles
+Energy: 562743 uJ, CPU cycles: 44074802 cycles
+Energy: 582823 uJ, CPU cycles: 43585647 cycles
+Energy: 584288 uJ, CPU cycles: 43615467 cycles
+Energy: 591002 uJ, CPU cycles: 43691462 cycles
+Energy: 586669 uJ, CPU cycles: 44337473 cycles
+Energy: 546203 uJ, CPU cycles: 43879110 cycles
+Energy: 532897 uJ, CPU cycles: 43216844 cycles
+Energy: 582274 uJ, CPU cycles: 43397675 cycles
+Energy: 622802 uJ, CPU cycles: 44766083 cycles
+Energy: 588683 uJ, CPU cycles: 44014926 cycles
+Energy: 574218 uJ, CPU cycles: 43752804 cycles
+Energy: 582274 uJ, CPU cycles: 43917075 cycles
+Energy: 579222 uJ, CPU cycles: 43573233 cycles
+Energy: 544005 uJ, CPU cycles: 42856621 cycles
+Energy: 567503 uJ, CPU cycles: 44131172 cycles
+Energy: 583800 uJ, CPU cycles: 43738722 cycles
+Energy: 543761 uJ, CPU cycles: 42579847 cycles
+Energy: 577818 uJ, CPU cycles: 44364427 cycles
+Energy: 550718 uJ, CPU cycles: 44169088 cycles
+Energy: 590147 uJ, CPU cycles: 44190179 cycles
+Energy: 580259 uJ, CPU cycles: 44004645 cycles
+Energy: 573912 uJ, CPU cycles: 44015815 cycles
+Energy: 581663 uJ, CPU cycles: 43817084 cycles
+Energy: 578611 uJ, CPU cycles: 42617478 cycles
+Energy: 576171 uJ, CPU cycles: 43707813 cycles
+Energy: 550963 uJ, CPU cycles: 42615423 cycles
+Energy: 598265 uJ, CPU cycles: 44007297 cycles
+Energy: 617796 uJ, CPU cycles: 44248029 cycles
+Energy: 610838 uJ, CPU cycles: 44199564 cycles
+📊 TLS Sample [1701]: 4423 bytes
+Energy: 624815 uJ, CPU cycles: 44946195 cycles
+Energy: 632872 uJ, CPU cycles: 45012707 cycles
+Energy: 530760 uJ, CPU cycles: 43973719 cycles
+Energy: 607726 uJ, CPU cycles: 43838755 cycles
+Energy: 586363 uJ, CPU cycles: 43966245 cycles
+Energy: 583983 uJ, CPU cycles: 43861525 cycles
+Energy: 589110 uJ, CPU cycles: 44563892 cycles
+Energy: 529906 uJ, CPU cycles: 44435869 cycles
+Energy: 572569 uJ, CPU cycles: 43750711 cycles
+Energy: 551756 uJ, CPU cycles: 42883527 cycles
+Energy: 598143 uJ, CPU cycles: 44969835 cycles
+Energy: 531065 uJ, CPU cycles: 43638826 cycles
+Energy: 577636 uJ, CPU cycles: 43917663 cycles
+Energy: 554808 uJ, CPU cycles: 42622648 cycles
+Energy: 551268 uJ, CPU cycles: 42664045 cycles
+Energy: 583799 uJ, CPU cycles: 44035705 cycles
+Energy: 584654 uJ, CPU cycles: 43783690 cycles
+Energy: 595763 uJ, CPU cycles: 43696968 cycles
+Energy: 594420 uJ, CPU cycles: 43745764 cycles
+Energy: 597350 uJ, CPU cycles: 42933188 cycles
+Energy: 574461 uJ, CPU cycles: 43389871 cycles
+Energy: 550658 uJ, CPU cycles: 43813713 cycles
+Energy: 609373 uJ, CPU cycles: 46350326 cycles
+Energy: 611387 uJ, CPU cycles: 44404983 cycles
+Energy: 591307 uJ, CPU cycles: 44425292 cycles
+Energy: 595152 uJ, CPU cycles: 44065505 cycles
+Energy: 594786 uJ, CPU cycles: 44193322 cycles
+Energy: 596800 uJ, CPU cycles: 43615340 cycles
+Energy: 582884 uJ, CPU cycles: 44184910 cycles
+Energy: 578124 uJ, CPU cycles: 43790943 cycles
+Energy: 587035 uJ, CPU cycles: 43695400 cycles
+Energy: 573424 uJ, CPU cycles: 43308442 cycles
+Energy: 545653 uJ, CPU cycles: 43923007 cycles
+Energy: 537169 uJ, CPU cycles: 44434947 cycles
+Energy: 586486 uJ, CPU cycles: 43875180 cycles
+Energy: 583739 uJ, CPU cycles: 43776927 cycles
+Energy: 584533 uJ, CPU cycles: 43709832 cycles
+Energy: 534667 uJ, CPU cycles: 43620433 cycles
+Energy: 566954 uJ, CPU cycles: 43832009 cycles
+Energy: 566954 uJ, CPU cycles: 43699293 cycles
+Energy: 579284 uJ, CPU cycles: 43555760 cycles
+Energy: 585814 uJ, CPU cycles: 44005253 cycles
+Energy: 574645 uJ, CPU cycles: 44826110 cycles
+Energy: 591429 uJ, CPU cycles: 44036662 cycles
+Energy: 554320 uJ, CPU cycles: 43714597 cycles
+Energy: 582701 uJ, CPU cycles: 44737391 cycles
+Energy: 539245 uJ, CPU cycles: 43501418 cycles
+Energy: 546080 uJ, CPU cycles: 43423147 cycles
+Energy: 596617 uJ, CPU cycles: 44153254 cycles
+Energy: 556517 uJ, CPU cycles: 43243462 cycles
+📊 TLS Sample [1751]: 4423 bytes
+Energy: 552977 uJ, CPU cycles: 43836385 cycles
+Energy: 543272 uJ, CPU cycles: 42612687 cycles
+Energy: 583128 uJ, CPU cycles: 44094152 cycles
+Energy: 588683 uJ, CPU cycles: 43817772 cycles
+Energy: 586730 uJ, CPU cycles: 43922483 cycles
+Energy: 592284 uJ, CPU cycles: 43894507 cycles
+Energy: 577269 uJ, CPU cycles: 44039633 cycles
+Energy: 582457 uJ, CPU cycles: 43350314 cycles
+Energy: 587157 uJ, CPU cycles: 43073225 cycles
+Energy: 531676 uJ, CPU cycles: 43219547 cycles
+Energy: 588500 uJ, CPU cycles: 43601108 cycles
+Energy: 536437 uJ, CPU cycles: 43962122 cycles
+Energy: 571288 uJ, CPU cycles: 43837862 cycles
+Energy: 535399 uJ, CPU cycles: 43659248 cycles
+Energy: 588622 uJ, CPU cycles: 43824684 cycles
+Energy: 570983 uJ, CPU cycles: 43315410 cycles
+Energy: 546081 uJ, CPU cycles: 42845723 cycles
+Energy: 579649 uJ, CPU cycles: 43734019 cycles
+Energy: 550169 uJ, CPU cycles: 44276586 cycles
+Energy: 547972 uJ, CPU cycles: 43586264 cycles
+Energy: 632384 uJ, CPU cycles: 43899110 cycles
+Energy: 551146 uJ, CPU cycles: 43008948 cycles
+Energy: 543700 uJ, CPU cycles: 43716319 cycles
+Energy: 629881 uJ, CPU cycles: 44825873 cycles
+Energy: 534240 uJ, CPU cycles: 44182628 cycles
+Energy: 580992 uJ, CPU cycles: 44237699 cycles
+Energy: 581542 uJ, CPU cycles: 44365440 cycles
+Energy: 590208 uJ, CPU cycles: 43798121 cycles
+Energy: 594847 uJ, CPU cycles: 43538204 cycles
+Energy: 580565 uJ, CPU cycles: 43718859 cycles
+Energy: 581725 uJ, CPU cycles: 43644396 cycles
+Energy: 588866 uJ, CPU cycles: 44161247 cycles
+Energy: 587157 uJ, CPU cycles: 44255347 cycles
+Energy: 591368 uJ, CPU cycles: 43330635 cycles
+Energy: 574400 uJ, CPU cycles: 43508298 cycles
+Energy: 543211 uJ, CPU cycles: 43956597 cycles
+Energy: 576598 uJ, CPU cycles: 43395570 cycles
+Energy: 587401 uJ, CPU cycles: 43090277 cycles
+Energy: 576902 uJ, CPU cycles: 43620795 cycles
+Energy: 586180 uJ, CPU cycles: 43263095 cycles
+Energy: 584899 uJ, CPU cycles: 43974289 cycles
+Energy: 585265 uJ, CPU cycles: 43010763 cycles
+Energy: 580565 uJ, CPU cycles: 44234172 cycles
+Energy: 566710 uJ, CPU cycles: 43475553 cycles
+Energy: 577879 uJ, CPU cycles: 44203893 cycles
+Energy: 582030 uJ, CPU cycles: 44017446 cycles
+Energy: 548461 uJ, CPU cycles: 42287964 cycles
+Energy: 600706 uJ, CPU cycles: 44055182 cycles
+Energy: 583556 uJ, CPU cycles: 43414131 cycles
+Energy: 582396 uJ, CPU cycles: 43407996 cycles
+📊 TLS Sample [1801]: 4423 bytes
+Energy: 591124 uJ, CPU cycles: 43797058 cycles
+Energy: 592955 uJ, CPU cycles: 42902818 cycles
+Energy: 581663 uJ, CPU cycles: 44445457 cycles
+Energy: 589476 uJ, CPU cycles: 43330278 cycles
+Energy: 604002 uJ, CPU cycles: 44267934 cycles
+Energy: 558531 uJ, CPU cycles: 43138696 cycles
+Energy: 583922 uJ, CPU cycles: 43961048 cycles
+Energy: 592039 uJ, CPU cycles: 44058729 cycles
+Energy: 565733 uJ, CPU cycles: 43859439 cycles
+Energy: 586669 uJ, CPU cycles: 43681629 cycles
+Energy: 549986 uJ, CPU cycles: 43619982 cycles
+Energy: 539488 uJ, CPU cycles: 44177644 cycles
+Energy: 534300 uJ, CPU cycles: 43984427 cycles
+Energy: 546690 uJ, CPU cycles: 43377423 cycles
+Energy: 576780 uJ, CPU cycles: 43997801 cycles
+Energy: 546385 uJ, CPU cycles: 43773487 cycles
+Energy: 611814 uJ, CPU cycles: 44325723 cycles
+Energy: 607360 uJ, CPU cycles: 44768933 cycles
+Energy: 614317 uJ, CPU cycles: 44433781 cycles
+Energy: 589659 uJ, CPU cycles: 43917477 cycles
+Energy: 555296 uJ, CPU cycles: 43640693 cycles
+Energy: 529479 uJ, CPU cycles: 44267549 cycles
+Energy: 576720 uJ, CPU cycles: 43620636 cycles
+Energy: 555053 uJ, CPU cycles: 42746540 cycles
+Energy: 547911 uJ, CPU cycles: 42837428 cycles
+Energy: 588194 uJ, CPU cycles: 43937058 cycles
+Energy: 639219 uJ, CPU cycles: 44298801 cycles
+Energy: 531615 uJ, CPU cycles: 44252447 cycles
+Energy: 587706 uJ, CPU cycles: 44379399 cycles
+Energy: 590208 uJ, CPU cycles: 43606630 cycles
+Energy: 578001 uJ, CPU cycles: 43610214 cycles
+Energy: 548155 uJ, CPU cycles: 43767874 cycles
+Energy: 525938 uJ, CPU cycles: 44016570 cycles
+Energy: 586302 uJ, CPU cycles: 43884065 cycles
+Energy: 551268 uJ, CPU cycles: 43158848 cycles
+Energy: 551146 uJ, CPU cycles: 44249092 cycles
+Energy: 629026 uJ, CPU cycles: 44289545 cycles
+Energy: 578612 uJ, CPU cycles: 44328068 cycles
+Energy: 572386 uJ, CPU cycles: 44127254 cycles
+Energy: 601194 uJ, CPU cycles: 43606047 cycles
+Energy: 604369 uJ, CPU cycles: 44723000 cycles
+Energy: 615599 uJ, CPU cycles: 46503168 cycles
+Energy: 542418 uJ, CPU cycles: 43068356 cycles
+Energy: 613829 uJ, CPU cycles: 44270144 cycles
+Energy: 589903 uJ, CPU cycles: 43922825 cycles
+Energy: 538695 uJ, CPU cycles: 44017003 cycles
+Energy: 547240 uJ, CPU cycles: 43287682 cycles
+Energy: 591795 uJ, CPU cycles: 43556970 cycles
+Energy: 579772 uJ, CPU cycles: 44438994 cycles
+Energy: 586790 uJ, CPU cycles: 42985699 cycles
+📊 TLS Sample [1851]: 4423 bytes
+Energy: 582579 uJ, CPU cycles: 43578318 cycles
+Energy: 555784 uJ, CPU cycles: 43276995 cycles
+Energy: 583922 uJ, CPU cycles: 44298596 cycles
+Energy: 621153 uJ, CPU cycles: 44174140 cycles
+Energy: 549865 uJ, CPU cycles: 44070520 cycles
+Energy: 542052 uJ, CPU cycles: 42554881 cycles
+Energy: 579466 uJ, CPU cycles: 43487676 cycles
+Energy: 568663 uJ, CPU cycles: 43462776 cycles
+Energy: 573851 uJ, CPU cycles: 43603618 cycles
+Energy: 566832 uJ, CPU cycles: 43758579 cycles
+Energy: 591246 uJ, CPU cycles: 43957412 cycles
+Energy: 586119 uJ, CPU cycles: 43925704 cycles
+Energy: 586546 uJ, CPU cycles: 44034684 cycles
+Energy: 615050 uJ, CPU cycles: 43962010 cycles
+Energy: 575621 uJ, CPU cycles: 44506653 cycles
+Energy: 581359 uJ, CPU cycles: 44112925 cycles
+Energy: 567565 uJ, CPU cycles: 44035610 cycles
+Energy: 596495 uJ, CPU cycles: 45042998 cycles
+Energy: 583495 uJ, CPU cycles: 43711757 cycles
+Energy: 586302 uJ, CPU cycles: 43894624 cycles
+Energy: 574644 uJ, CPU cycles: 43739180 cycles
+Energy: 573302 uJ, CPU cycles: 43420732 cycles
+Energy: 538512 uJ, CPU cycles: 43837383 cycles
+Energy: 550902 uJ, CPU cycles: 42798959 cycles
+Energy: 586852 uJ, CPU cycles: 44104867 cycles
+Energy: 537719 uJ, CPU cycles: 43094276 cycles
+Energy: 534422 uJ, CPU cycles: 44274535 cycles
+Energy: 548644 uJ, CPU cycles: 43718980 cycles
+Energy: 591307 uJ, CPU cycles: 43966386 cycles
+Energy: 524779 uJ, CPU cycles: 43909461 cycles
+Energy: 584655 uJ, CPU cycles: 44103873 cycles
+Energy: 570006 uJ, CPU cycles: 43836643 cycles
+Energy: 544188 uJ, CPU cycles: 42748840 cycles
+Energy: 547789 uJ, CPU cycles: 43941678 cycles
+Energy: 557433 uJ, CPU cycles: 43787612 cycles
+Energy: 585631 uJ, CPU cycles: 43715251 cycles
+Energy: 582457 uJ, CPU cycles: 44055740 cycles
+Energy: 584837 uJ, CPU cycles: 43853898 cycles
+Energy: 589049 uJ, CPU cycles: 43583308 cycles
+Energy: 574339 uJ, CPU cycles: 44295697 cycles
+Energy: 596984 uJ, CPU cycles: 44151717 cycles
+Energy: 568785 uJ, CPU cycles: 44010862 cycles
+Energy: 578307 uJ, CPU cycles: 44085634 cycles
+Energy: 578124 uJ, CPU cycles: 43019762 cycles
+Energy: 577635 uJ, CPU cycles: 43800316 cycles
+Energy: 542723 uJ, CPU cycles: 44687341 cycles
+Energy: 573729 uJ, CPU cycles: 43768440 cycles
+Energy: 533935 uJ, CPU cycles: 43961833 cycles
+Energy: 572630 uJ, CPU cycles: 43457268 cycles
+Energy: 583556 uJ, CPU cycles: 44705057 cycles
+📊 TLS Sample [1901]: 4423 bytes
+Energy: 582579 uJ, CPU cycles: 42815022 cycles
+Energy: 590209 uJ, CPU cycles: 44009218 cycles
+Energy: 549559 uJ, CPU cycles: 42838723 cycles
+Energy: 539732 uJ, CPU cycles: 43520424 cycles
+Energy: 573668 uJ, CPU cycles: 43679837 cycles
+Energy: 545531 uJ, CPU cycles: 44414065 cycles
+Energy: 583983 uJ, CPU cycles: 43788104 cycles
+Energy: 590391 uJ, CPU cycles: 43938861 cycles
+Energy: 571715 uJ, CPU cycles: 43843130 cycles
+Energy: 590819 uJ, CPU cycles: 43193305 cycles
+Energy: 525328 uJ, CPU cycles: 43773716 cycles
+Energy: 541137 uJ, CPU cycles: 42843846 cycles
+Energy: 538389 uJ, CPU cycles: 44505277 cycles
+Energy: 568907 uJ, CPU cycles: 43654270 cycles
+Energy: 538145 uJ, CPU cycles: 42525901 cycles
+Energy: 591612 uJ, CPU cycles: 44035480 cycles
+Energy: 552184 uJ, CPU cycles: 43951416 cycles
+Energy: 619688 uJ, CPU cycles: 44231908 cycles
+Energy: 587889 uJ, CPU cycles: 44956717 cycles
+Energy: 541075 uJ, CPU cycles: 42515155 cycles
+Energy: 591246 uJ, CPU cycles: 43951784 cycles
+Energy: 589476 uJ, CPU cycles: 43638385 cycles
+Energy: 631041 uJ, CPU cycles: 44283985 cycles
+Energy: 533385 uJ, CPU cycles: 43324553 cycles
+Energy: 545653 uJ, CPU cycles: 43667256 cycles
+Energy: 597105 uJ, CPU cycles: 43701454 cycles
+Energy: 581053 uJ, CPU cycles: 43968577 cycles
+Energy: 558958 uJ, CPU cycles: 43734741 cycles
+Energy: 565550 uJ, CPU cycles: 43815950 cycles
+Energy: 578123 uJ, CPU cycles: 43510338 cycles
+Energy: 593016 uJ, CPU cycles: 44523508 cycles
+Energy: 589171 uJ, CPU cycles: 44453200 cycles
+Energy: 580443 uJ, CPU cycles: 43860881 cycles
+Energy: 583129 uJ, CPU cycles: 44022175 cycles
+Energy: 617369 uJ, CPU cycles: 44265512 cycles
+Energy: 631590 uJ, CPU cycles: 44280388 cycles
+Energy: 603697 uJ, CPU cycles: 45423200 cycles
+Energy: 578124 uJ, CPU cycles: 44707788 cycles
+Energy: 557371 uJ, CPU cycles: 43917940 cycles
+Energy: 595945 uJ, CPU cycles: 42305318 cycles
+Energy: 574278 uJ, CPU cycles: 43995830 cycles
+Energy: 580625 uJ, CPU cycles: 44304637 cycles
+Energy: 547667 uJ, CPU cycles: 44146265 cycles
+Energy: 594969 uJ, CPU cycles: 43402965 cycles
+Energy: 575865 uJ, CPU cycles: 44146385 cycles
+Energy: 546325 uJ, CPU cycles: 43496086 cycles
+Energy: 587157 uJ, CPU cycles: 43695723 cycles
+Energy: 600707 uJ, CPU cycles: 43962511 cycles
+Energy: 590941 uJ, CPU cycles: 43517393 cycles
+Energy: 569456 uJ, CPU cycles: 43744734 cycles
+📊 TLS Sample [1951]: 4423 bytes
+Energy: 595213 uJ, CPU cycles: 42879521 cycles
+Energy: 604734 uJ, CPU cycles: 42575979 cycles
+Energy: 596617 uJ, CPU cycles: 43989742 cycles
+Energy: 582335 uJ, CPU cycles: 42681008 cycles
+Energy: 578733 uJ, CPU cycles: 44181831 cycles
+Energy: 584593 uJ, CPU cycles: 43814372 cycles
+Energy: 610106 uJ, CPU cycles: 42842340 cycles
+Energy: 591552 uJ, CPU cycles: 44842497 cycles
+Energy: 609923 uJ, CPU cycles: 45604931 cycles
+Energy: 588377 uJ, CPU cycles: 44437249 cycles
+Energy: 570677 uJ, CPU cycles: 44592046 cycles
+Energy: 562987 uJ, CPU cycles: 45274174 cycles
+Energy: 583189 uJ, CPU cycles: 42819837 cycles
+Energy: 589842 uJ, CPU cycles: 43878000 cycles
+Energy: 575804 uJ, CPU cycles: 43832210 cycles
+Energy: 583190 uJ, CPU cycles: 44155543 cycles
+Energy: 572325 uJ, CPU cycles: 43680716 cycles
+Energy: 575071 uJ, CPU cycles: 43822151 cycles
+Energy: 577880 uJ, CPU cycles: 43934885 cycles
+Energy: 583617 uJ, CPU cycles: 42947438 cycles
+Energy: 594786 uJ, CPU cycles: 44158852 cycles
+Energy: 577818 uJ, CPU cycles: 43700545 cycles
+Energy: 572203 uJ, CPU cycles: 43891226 cycles
+Energy: 593809 uJ, CPU cycles: 43981009 cycles
+Energy: 579405 uJ, CPU cycles: 43916417 cycles
+Energy: 589232 uJ, CPU cycles: 44021327 cycles
+Energy: 588316 uJ, CPU cycles: 43757453 cycles
+Energy: 547362 uJ, CPU cycles: 43822716 cycles
+Energy: 589110 uJ, CPU cycles: 43594911 cycles
+Energy: 537901 uJ, CPU cycles: 44021564 cycles
+Energy: 537779 uJ, CPU cycles: 43612034 cycles
+Energy: 575866 uJ, CPU cycles: 43786319 cycles
+Energy: 587218 uJ, CPU cycles: 44113542 cycles
+Energy: 567198 uJ, CPU cycles: 43946375 cycles
+Energy: 580626 uJ, CPU cycles: 43638123 cycles
+Energy: 574950 uJ, CPU cycles: 43164329 cycles
+Energy: 539672 uJ, CPU cycles: 43666428 cycles
+Energy: 625243 uJ, CPU cycles: 43831931 cycles
+Energy: 529479 uJ, CPU cycles: 44189230 cycles
+Energy: 585631 uJ, CPU cycles: 43468308 cycles
+Energy: 550475 uJ, CPU cycles: 42841025 cycles
+Energy: 539671 uJ, CPU cycles: 43538145 cycles
+Energy: 573973 uJ, CPU cycles: 43872585 cycles
+Energy: 612242 uJ, CPU cycles: 44503008 cycles
+Energy: 632811 uJ, CPU cycles: 44239734 cycles
+Energy: 537535 uJ, CPU cycles: 41864560 cycles
+Energy: 548156 uJ, CPU cycles: 42520440 cycles
+Energy: 574095 uJ, CPU cycles: 43857536 cycles
+Energy: 575926 uJ, CPU cycles: 43074149 cycles
+Energy: 553404 uJ, CPU cycles: 43071806 cycles
+📊 TLS Sample [2001]: 4423 bytes
+Energy: 536986 uJ, CPU cycles: 44498501 cycles
+Energy: 584410 uJ, CPU cycles: 43834148 cycles
+Energy: 547667 uJ, CPU cycles: 43683971 cycles
+Energy: 586913 uJ, CPU cycles: 44189034 cycles
+Energy: 568969 uJ, CPU cycles: 43726627 cycles
+Energy: 534667 uJ, CPU cycles: 43948909 cycles
+Energy: 552062 uJ, CPU cycles: 43765246 cycles
+Energy: 590209 uJ, CPU cycles: 44233748 cycles
+Energy: 583922 uJ, CPU cycles: 43893394 cycles
+Energy: 577024 uJ, CPU cycles: 43794097 cycles
+Energy: 580564 uJ, CPU cycles: 43840076 cycles
+Energy: 582091 uJ, CPU cycles: 43805660 cycles
+Energy: 593138 uJ, CPU cycles: 44071793 cycles
+Energy: 545531 uJ, CPU cycles: 43647052 cycles
+Energy: 584715 uJ, CPU cycles: 43839907 cycles
+Energy: 551512 uJ, CPU cycles: 43359321 cycles
+Energy: 579344 uJ, CPU cycles: 43853517 cycles
+Energy: 584227 uJ, CPU cycles: 43408168 cycles
+Energy: 575622 uJ, CPU cycles: 43907398 cycles
+Energy: 578490 uJ, CPU cycles: 43585994 cycles
+Energy: 551207 uJ, CPU cycles: 44343758 cycles
+Energy: 551207 uJ, CPU cycles: 43786066 cycles
+Energy: 545286 uJ, CPU cycles: 43376062 cycles
+Energy: 580077 uJ, CPU cycles: 43485732 cycles
+Energy: 563475 uJ, CPU cycles: 44666533 cycles
+Energy: 543150 uJ, CPU cycles: 42627234 cycles
+Energy: 585448 uJ, CPU cycles: 43950325 cycles
+Energy: 573973 uJ, CPU cycles: 44095408 cycles
+Energy: 580321 uJ, CPU cycles: 43734436 cycles
+Energy: 591795 uJ, CPU cycles: 43825781 cycles
+Energy: 574095 uJ, CPU cycles: 43775849 cycles
+Energy: 580748 uJ, CPU cycles: 43447338 cycles
+Energy: 573973 uJ, CPU cycles: 43782531 cycles
+Energy: 578367 uJ, CPU cycles: 43814537 cycles
+Energy: 592833 uJ, CPU cycles: 43816213 cycles
+Energy: 590635 uJ, CPU cycles: 43799706 cycles
+Energy: 583739 uJ, CPU cycles: 44124801 cycles
+Energy: 599669 uJ, CPU cycles: 43436727 cycles
+Energy: 588194 uJ, CPU cycles: 43855624 cycles
+Energy: 586485 uJ, CPU cycles: 44047122 cycles
+Energy: 568114 uJ, CPU cycles: 44239185 cycles
+Energy: 571837 uJ, CPU cycles: 43437987 cycles
+Energy: 583006 uJ, CPU cycles: 43823992 cycles
+Energy: 619322 uJ, CPU cycles: 44756553 cycles
+Energy: 619017 uJ, CPU cycles: 44783519 cycles
+Energy: 611327 uJ, CPU cycles: 44802859 cycles
+Energy: 632444 uJ, CPU cycles: 44647111 cycles
+Energy: 592894 uJ, CPU cycles: 43846863 cycles
+Energy: 591612 uJ, CPU cycles: 43862579 cycles
+Energy: 578734 uJ, CPU cycles: 43864211 cycles
+📊 TLS Sample [2051]: 4423 bytes
+Energy: 576597 uJ, CPU cycles: 43493483 cycles
+Energy: 618102 uJ, CPU cycles: 44416403 cycles
+Energy: 603087 uJ, CPU cycles: 45286446 cycles
+Energy: 588073 uJ, CPU cycles: 45583266 cycles
+Energy: 595336 uJ, CPU cycles: 43601211 cycles
+Energy: 591490 uJ, CPU cycles: 44427672 cycles
+Energy: 574095 uJ, CPU cycles: 43918263 cycles
+Energy: 570311 uJ, CPU cycles: 43954110 cycles
+Energy: 543395 uJ, CPU cycles: 44000164 cycles
+Energy: 544982 uJ, CPU cycles: 43171762 cycles
+Energy: 599913 uJ, CPU cycles: 42677247 cycles
+Energy: 598875 uJ, CPU cycles: 43668170 cycles
+Energy: 576354 uJ, CPU cycles: 43962603 cycles
+Energy: 585447 uJ, CPU cycles: 44029842 cycles
+Energy: 581297 uJ, CPU cycles: 42687958 cycles
+Energy: 547056 uJ, CPU cycles: 43580110 cycles
+Energy: 585082 uJ, CPU cycles: 43951766 cycles
+Energy: 539976 uJ, CPU cycles: 43471613 cycles
+Energy: 543455 uJ, CPU cycles: 44044522 cycles
+Energy: 547179 uJ, CPU cycles: 43986131 cycles
+Energy: 573912 uJ, CPU cycles: 44619981 cycles
+Energy: 593077 uJ, CPU cycles: 43671297 cycles
+Energy: 582274 uJ, CPU cycles: 43777120 cycles
+Energy: 589781 uJ, CPU cycles: 43745423 cycles
+Energy: 608030 uJ, CPU cycles: 44930277 cycles
+Energy: 626402 uJ, CPU cycles: 44886444 cycles
+Energy: 596434 uJ, CPU cycles: 46138806 cycles
+Energy: 555662 uJ, CPU cycles: 43638816 cycles
+Energy: 576536 uJ, CPU cycles: 42942146 cycles
+Energy: 572936 uJ, CPU cycles: 43958018 cycles
+Energy: 576292 uJ, CPU cycles: 43935473 cycles
+Energy: 545775 uJ, CPU cycles: 43938232 cycles
+Energy: 599241 uJ, CPU cycles: 43393991 cycles
+Energy: 593871 uJ, CPU cycles: 42467507 cycles
+Energy: 599974 uJ, CPU cycles: 42806714 cycles
+Energy: 528258 uJ, CPU cycles: 43448585 cycles
+Energy: 590635 uJ, CPU cycles: 43883345 cycles
+Energy: 571471 uJ, CPU cycles: 44778366 cycles
+Energy: 590880 uJ, CPU cycles: 42697554 cycles
+Energy: 580626 uJ, CPU cycles: 44203478 cycles
+Energy: 586547 uJ, CPU cycles: 43902663 cycles
+Energy: 586973 uJ, CPU cycles: 43737841 cycles
+Energy: 591368 uJ, CPU cycles: 43234157 cycles
+Energy: 584166 uJ, CPU cycles: 43886801 cycles
+Energy: 582335 uJ, CPU cycles: 43728159 cycles
+Energy: 576354 uJ, CPU cycles: 43635892 cycles
+Energy: 584228 uJ, CPU cycles: 44110589 cycles
+Energy: 591246 uJ, CPU cycles: 43903414 cycles
+Energy: 588194 uJ, CPU cycles: 43718222 cycles
+Energy: 592161 uJ, CPU cycles: 43167507 cycles
+📊 TLS Sample [2101]: 4423 bytes
+Energy: 583495 uJ, CPU cycles: 43398795 cycles
+Energy: 614928 uJ, CPU cycles: 49441111 cycles
+Energy: 625121 uJ, CPU cycles: 50254034 cycles
+Energy: 585020 uJ, CPU cycles: 49326738 cycles
+Energy: 633543 uJ, CPU cycles: 49567035 cycles
+Energy: 543578 uJ, CPU cycles: 43020553 cycles
+Energy: 534422 uJ, CPU cycles: 43811225 cycles
+Energy: 568724 uJ, CPU cycles: 42831962 cycles
+Energy: 579527 uJ, CPU cycles: 43805003 cycles
+Energy: 547118 uJ, CPU cycles: 43596547 cycles
+Energy: 550352 uJ, CPU cycles: 43689562 cycles
+Energy: 566466 uJ, CPU cycles: 43654834 cycles
+Energy: 564451 uJ, CPU cycles: 44292666 cycles
+Energy: 578123 uJ, CPU cycles: 43934106 cycles
+Energy: 544738 uJ, CPU cycles: 43026209 cycles
+Energy: 581785 uJ, CPU cycles: 43847761 cycles
+Energy: 585081 uJ, CPU cycles: 43865766 cycles
+Energy: 586120 uJ, CPU cycles: 43244351 cycles
+Energy: 572631 uJ, CPU cycles: 44562100 cycles
+Energy: 565673 uJ, CPU cycles: 43946660 cycles
+Energy: 576719 uJ, CPU cycles: 44053402 cycles
+Energy: 590086 uJ, CPU cycles: 44087214 cycles
+Energy: 582213 uJ, CPU cycles: 43774294 cycles
+Energy: 574644 uJ, CPU cycles: 43933848 cycles
+Energy: 574217 uJ, CPU cycles: 43468377 cycles
+Energy: 584105 uJ, CPU cycles: 43927176 cycles
+Energy: 597105 uJ, CPU cycles: 43726950 cycles
+Energy: 545348 uJ, CPU cycles: 44242015 cycles
+Energy: 552245 uJ, CPU cycles: 44270131 cycles
+Energy: 546446 uJ, CPU cycles: 43502107 cycles
+Energy: 578429 uJ, CPU cycles: 44181375 cycles
+Energy: 548644 uJ, CPU cycles: 43964460 cycles
+Energy: 571288 uJ, CPU cycles: 43777036 cycles
+Energy: 584776 uJ, CPU cycles: 43503956 cycles
+Energy: 577391 uJ, CPU cycles: 43786370 cycles
+Energy: 540099 uJ, CPU cycles: 43658618 cycles
+Energy: 575133 uJ, CPU cycles: 43954047 cycles
+Energy: 538694 uJ, CPU cycles: 43629361 cycles
+Energy: 574461 uJ, CPU cycles: 42932353 cycles
+Energy: 556334 uJ, CPU cycles: 42843336 cycles
+Energy: 599486 uJ, CPU cycles: 43124200 cycles
+Energy: 571593 uJ, CPU cycles: 44202044 cycles
+Energy: 580992 uJ, CPU cycles: 43437243 cycles
+Energy: 585509 uJ, CPU cycles: 43253195 cycles
+Energy: 592772 uJ, CPU cycles: 43754068 cycles
+Energy: 557738 uJ, CPU cycles: 43501673 cycles
+Energy: 577147 uJ, CPU cycles: 43959258 cycles
+Energy: 545714 uJ, CPU cycles: 42663471 cycles
+Energy: 591552 uJ, CPU cycles: 43184776 cycles
+Energy: 574767 uJ, CPU cycles: 43891390 cycles
+📊 TLS Sample [2151]: 4423 bytes
+Energy: 572020 uJ, CPU cycles: 45102851 cycles
+Energy: 551207 uJ, CPU cycles: 44196326 cycles
+Energy: 535460 uJ, CPU cycles: 43309576 cycles
+Energy: 572325 uJ, CPU cycles: 44062454 cycles
+Energy: 595091 uJ, CPU cycles: 43729555 cycles
+Energy: 548705 uJ, CPU cycles: 42770866 cycles
+Energy: 585753 uJ, CPU cycles: 44443325 cycles
+Energy: 575988 uJ, CPU cycles: 43807019 cycles
+Energy: 585142 uJ, CPU cycles: 44107702 cycles
+Energy: 580870 uJ, CPU cycles: 43780777 cycles
+Energy: 563109 uJ, CPU cycles: 44390223 cycles
+Energy: 591124 uJ, CPU cycles: 43760339 cycles
+Energy: 572875 uJ, CPU cycles: 43900314 cycles
+Energy: 591124 uJ, CPU cycles: 42797999 cycles
+Energy: 596739 uJ, CPU cycles: 44667027 cycles
+Energy: 589354 uJ, CPU cycles: 44007025 cycles
+Energy: 591307 uJ, CPU cycles: 42864182 cycles
+Energy: 580992 uJ, CPU cycles: 44037477 cycles
+Energy: 610838 uJ, CPU cycles: 44208580 cycles
+Energy: 633483 uJ, CPU cycles: 45950716 cycles
+Energy: 554137 uJ, CPU cycles: 43778190 cycles
+Energy: 549681 uJ, CPU cycles: 44216822 cycles
+Energy: 578306 uJ, CPU cycles: 43709352 cycles
+Energy: 577574 uJ, CPU cycles: 43482368 cycles
+Energy: 542906 uJ, CPU cycles: 43637678 cycles
+Energy: 530699 uJ, CPU cycles: 43667175 cycles
+Energy: 580381 uJ, CPU cycles: 43871974 cycles
+Energy: 583922 uJ, CPU cycles: 43797986 cycles
+Energy: 596312 uJ, CPU cycles: 42919471 cycles
+Energy: 570250 uJ, CPU cycles: 43597491 cycles
+Energy: 627684 uJ, CPU cycles: 44016820 cycles
+Energy: 572569 uJ, CPU cycles: 44979224 cycles
+Energy: 577574 uJ, CPU cycles: 44277176 cycles
+Energy: 590331 uJ, CPU cycles: 44179452 cycles
+Energy: 552855 uJ, CPU cycles: 42705022 cycles
+Energy: 589965 uJ, CPU cycles: 44189330 cycles
+Energy: 577696 uJ, CPU cycles: 43649449 cycles
+Energy: 567320 uJ, CPU cycles: 44075023 cycles
+Energy: 580138 uJ, CPU cycles: 44047224 cycles
+Energy: 578734 uJ, CPU cycles: 43707611 cycles
+Energy: 544127 uJ, CPU cycles: 43634297 cycles
+Energy: 619810 uJ, CPU cycles: 44375017 cycles
+Energy: 603087 uJ, CPU cycles: 45285141 cycles
+Energy: 596800 uJ, CPU cycles: 45069790 cycles
+Energy: 587767 uJ, CPU cycles: 43149443 cycles
+Energy: 585936 uJ, CPU cycles: 43945992 cycles
+Energy: 571532 uJ, CPU cycles: 44165959 cycles
+Energy: 591429 uJ, CPU cycles: 43764371 cycles
+Energy: 589903 uJ, CPU cycles: 42752877 cycles
+Energy: 580321 uJ, CPU cycles: 43782991 cycles
+📊 TLS Sample [2201]: 4423 bytes
+Energy: 596434 uJ, CPU cycles: 43917531 cycles
+Energy: 578368 uJ, CPU cycles: 44173131 cycles
+Energy: 581481 uJ, CPU cycles: 43879095 cycles
+Energy: 575011 uJ, CPU cycles: 44200075 cycles
+Energy: 575254 uJ, CPU cycles: 43730235 cycles
+Energy: 601927 uJ, CPU cycles: 42893077 cycles
+Energy: 591796 uJ, CPU cycles: 43227805 cycles
+Energy: 586485 uJ, CPU cycles: 43223281 cycles
+Energy: 553465 uJ, CPU cycles: 44041404 cycles
+Energy: 586974 uJ, CPU cycles: 43890403 cycles
+Energy: 576780 uJ, CPU cycles: 43813036 cycles
+Energy: 578489 uJ, CPU cycles: 43000176 cycles
+Energy: 573912 uJ, CPU cycles: 45021955 cycles
+Energy: 574461 uJ, CPU cycles: 43631182 cycles
+Energy: 594725 uJ, CPU cycles: 43780734 cycles
+Energy: 592711 uJ, CPU cycles: 43594410 cycles
+Energy: 595153 uJ, CPU cycles: 43988914 cycles
+Energy: 592528 uJ, CPU cycles: 44023032 cycles
+Energy: 579100 uJ, CPU cycles: 44069542 cycles
+Energy: 585204 uJ, CPU cycles: 44098565 cycles
+Energy: 583251 uJ, CPU cycles: 43762702 cycles
+Energy: 579344 uJ, CPU cycles: 43933711 cycles
+Energy: 531249 uJ, CPU cycles: 44271445 cycles
+Energy: 588378 uJ, CPU cycles: 43138403 cycles
+Energy: 541747 uJ, CPU cycles: 43849715 cycles
+Energy: 570189 uJ, CPU cycles: 44137680 cycles
+Energy: 540526 uJ, CPU cycles: 43928230 cycles
+Energy: 575926 uJ, CPU cycles: 43803504 cycles
+Energy: 541930 uJ, CPU cycles: 43809945 cycles
+Energy: 576415 uJ, CPU cycles: 43879502 cycles
+Energy: 585203 uJ, CPU cycles: 44207581 cycles
+Energy: 572020 uJ, CPU cycles: 44731161 cycles
+Energy: 553893 uJ, CPU cycles: 43541896 cycles
+Energy: 584471 uJ, CPU cycles: 43443194 cycles
+Energy: 587217 uJ, CPU cycles: 43524811 cycles
+Energy: 584472 uJ, CPU cycles: 43161861 cycles
+Energy: 560302 uJ, CPU cycles: 44169155 cycles
+Energy: 568968 uJ, CPU cycles: 43899478 cycles
+Energy: 580381 uJ, CPU cycles: 43701095 cycles
+Energy: 586119 uJ, CPU cycles: 43707366 cycles
+Energy: 585325 uJ, CPU cycles: 43545780 cycles
+Energy: 607542 uJ, CPU cycles: 43966850 cycles
+Energy: 574156 uJ, CPU cycles: 44209283 cycles
+Energy: 536254 uJ, CPU cycles: 43933905 cycles
+Energy: 587035 uJ, CPU cycles: 44877289 cycles
+Energy: 581786 uJ, CPU cycles: 43849460 cycles
+Energy: 570006 uJ, CPU cycles: 44187952 cycles
+Energy: 589292 uJ, CPU cycles: 44051278 cycles
+Energy: 590880 uJ, CPU cycles: 42944936 cycles
+Energy: 586241 uJ, CPU cycles: 44089430 cycles
+📊 TLS Sample [2251]: 4423 bytes
+Energy: 569090 uJ, CPU cycles: 44245498 cycles
+Energy: 565916 uJ, CPU cycles: 43928765 cycles
+Energy: 576231 uJ, CPU cycles: 43537141 cycles
+Energy: 590026 uJ, CPU cycles: 44376799 cycles
+Energy: 579405 uJ, CPU cycles: 44051041 cycles
+Energy: 578124 uJ, CPU cycles: 44021866 cycles
+Energy: 587217 uJ, CPU cycles: 43923235 cycles
+Energy: 589964 uJ, CPU cycles: 42872704 cycles
+Energy: 597411 uJ, CPU cycles: 43875139 cycles
+Energy: 569822 uJ, CPU cycles: 43533870 cycles
+Energy: 595640 uJ, CPU cycles: 44194170 cycles
+Energy: 576048 uJ, CPU cycles: 43474985 cycles
+Energy: 580687 uJ, CPU cycles: 43631114 cycles
+Energy: 572691 uJ, CPU cycles: 43777716 cycles
+Energy: 589110 uJ, CPU cycles: 42535312 cycles
+Energy: 580687 uJ, CPU cycles: 43860284 cycles
+Energy: 573851 uJ, CPU cycles: 43432987 cycles
+Energy: 539794 uJ, CPU cycles: 42489754 cycles
+Energy: 580016 uJ, CPU cycles: 43739782 cycles
+Energy: 589354 uJ, CPU cycles: 43945316 cycles
+Energy: 575255 uJ, CPU cycles: 43606227 cycles
+Energy: 577574 uJ, CPU cycles: 44071152 cycles
+Energy: 597227 uJ, CPU cycles: 43880370 cycles
+Energy: 578795 uJ, CPU cycles: 43826932 cycles
+Energy: 583617 uJ, CPU cycles: 43533899 cycles
+Energy: 587218 uJ, CPU cycles: 44864876 cycles
+Energy: 529845 uJ, CPU cycles: 43543331 cycles
+Energy: 589537 uJ, CPU cycles: 43905834 cycles
+Energy: 574095 uJ, CPU cycles: 43981258 cycles
+Energy: 580260 uJ, CPU cycles: 43603065 cycles
+Energy: 579832 uJ, CPU cycles: 43351556 cycles
+Energy: 573790 uJ, CPU cycles: 42406548 cycles
+Energy: 581236 uJ, CPU cycles: 43705254 cycles
+Energy: 575132 uJ, CPU cycles: 43741843 cycles
+Energy: 588377 uJ, CPU cycles: 43390836 cycles
+Energy: 581297 uJ, CPU cycles: 43504575 cycles
+Energy: 641844 uJ, CPU cycles: 45117779 cycles
+Energy: 620726 uJ, CPU cycles: 45850049 cycles
+Energy: 616637 uJ, CPU cycles: 44315893 cycles
+Energy: 556640 uJ, CPU cycles: 42414004 cycles
+Energy: 575377 uJ, CPU cycles: 43856508 cycles
+Energy: 578672 uJ, CPU cycles: 42552783 cycles
+Energy: 576781 uJ, CPU cycles: 43719284 cycles
+Energy: 576476 uJ, CPU cycles: 44028296 cycles
+Energy: 573729 uJ, CPU cycles: 43925262 cycles
+Energy: 570128 uJ, CPU cycles: 44354612 cycles
+Energy: 535948 uJ, CPU cycles: 44128265 cycles
+Energy: 583739 uJ, CPU cycles: 43538053 cycles
+Energy: 586852 uJ, CPU cycles: 43134268 cycles
+Energy: 583860 uJ, CPU cycles: 43125615 cycles
+📊 TLS Sample [2301]: 4423 bytes
+Energy: 587645 uJ, CPU cycles: 44048440 cycles
+Energy: 586119 uJ, CPU cycles: 44020348 cycles
+Energy: 572936 uJ, CPU cycles: 43692319 cycles
+Energy: 583251 uJ, CPU cycles: 43908178 cycles
+Energy: 565184 uJ, CPU cycles: 43532970 cycles
+Energy: 572325 uJ, CPU cycles: 43918629 cycles
+Energy: 580321 uJ, CPU cycles: 44778423 cycles
+Energy: 587523 uJ, CPU cycles: 43808695 cycles
+Energy: 607116 uJ, CPU cycles: 44095567 cycles
+Energy: 582823 uJ, CPU cycles: 45039319 cycles
+Energy: 607848 uJ, CPU cycles: 45981640 cycles
+Energy: 585631 uJ, CPU cycles: 44437562 cycles
+Energy: 613707 uJ, CPU cycles: 44260484 cycles
+Energy: 585570 uJ, CPU cycles: 43795808 cycles
+Energy: 534484 uJ, CPU cycles: 44041481 cycles
+Energy: 601072 uJ, CPU cycles: 43907911 cycles
+Energy: 578062 uJ, CPU cycles: 43822677 cycles
+Energy: 595214 uJ, CPU cycles: 44389551 cycles
+Energy: 579283 uJ, CPU cycles: 44054868 cycles
+Energy: 574523 uJ, CPU cycles: 43824093 cycles
+Energy: 580992 uJ, CPU cycles: 43783528 cycles
+Energy: 587828 uJ, CPU cycles: 42966866 cycles
+Energy: 571532 uJ, CPU cycles: 43994613 cycles
+Energy: 587157 uJ, CPU cycles: 43916213 cycles
+Energy: 584654 uJ, CPU cycles: 43089507 cycles
+Energy: 579893 uJ, CPU cycles: 43718016 cycles
+Energy: 578978 uJ, CPU cycles: 44111149 cycles
+Energy: 591429 uJ, CPU cycles: 44068387 cycles
+Energy: 591307 uJ, CPU cycles: 43220613 cycles
+Energy: 546141 uJ, CPU cycles: 42949804 cycles
+Energy: 538084 uJ, CPU cycles: 43196893 cycles
+Energy: 587767 uJ, CPU cycles: 44597014 cycles
+Energy: 591368 uJ, CPU cycles: 44070475 cycles
+Energy: 582274 uJ, CPU cycles: 43188427 cycles
+Energy: 567015 uJ, CPU cycles: 43831661 cycles
+Energy: 579222 uJ, CPU cycles: 43844895 cycles
+Energy: 575743 uJ, CPU cycles: 44016871 cycles
+Energy: 587218 uJ, CPU cycles: 43914713 cycles
+Energy: 587096 uJ, CPU cycles: 44730203 cycles
+Energy: 561094 uJ, CPU cycles: 43134077 cycles
+Energy: 574767 uJ, CPU cycles: 44049862 cycles
+Energy: 623412 uJ, CPU cycles: 44148343 cycles
+Energy: 536619 uJ, CPU cycles: 43799438 cycles
+Energy: 548705 uJ, CPU cycles: 44009521 cycles
+Energy: 579039 uJ, CPU cycles: 44189336 cycles
+Energy: 585204 uJ, CPU cycles: 43977663 cycles
+Energy: 594847 uJ, CPU cycles: 44135426 cycles
+Energy: 572691 uJ, CPU cycles: 44102181 cycles
+Energy: 589904 uJ, CPU cycles: 43836996 cycles
+Energy: 601134 uJ, CPU cycles: 43134685 cycles
+📊 TLS Sample [2351]: 4423 bytes
+Energy: 594297 uJ, CPU cycles: 43711539 cycles
+Energy: 579832 uJ, CPU cycles: 44044417 cycles
+Energy: 595518 uJ, CPU cycles: 42551112 cycles
+Energy: 578978 uJ, CPU cycles: 44183680 cycles
+Energy: 582945 uJ, CPU cycles: 44071689 cycles
+Energy: 579466 uJ, CPU cycles: 43829438 cycles
+Energy: 582029 uJ, CPU cycles: 44643721 cycles
+Energy: 524413 uJ, CPU cycles: 43915104 cycles
+Energy: 543273 uJ, CPU cycles: 43007858 cycles
+Energy: 582030 uJ, CPU cycles: 44125967 cycles
+Energy: 591002 uJ, CPU cycles: 44411093 cycles
+Energy: 579039 uJ, CPU cycles: 43715020 cycles
+Energy: 584227 uJ, CPU cycles: 43547183 cycles
+Energy: 584410 uJ, CPU cycles: 44129637 cycles
+Energy: 583495 uJ, CPU cycles: 43711903 cycles
+Energy: 595336 uJ, CPU cycles: 44590323 cycles
+Energy: 587645 uJ, CPU cycles: 43673510 cycles
+Energy: 572325 uJ, CPU cycles: 42761292 cycles
+Energy: 576781 uJ, CPU cycles: 43923645 cycles
+Energy: 583068 uJ, CPU cycles: 45170040 cycles
+Energy: 587767 uJ, CPU cycles: 43491078 cycles
+Energy: 592588 uJ, CPU cycles: 43923203 cycles
+Energy: 581908 uJ, CPU cycles: 42595692 cycles
+Energy: 541075 uJ, CPU cycles: 43243782 cycles
+Energy: 574706 uJ, CPU cycles: 44392726 cycles
+Energy: 592406 uJ, CPU cycles: 44517090 cycles
+Energy: 584044 uJ, CPU cycles: 44053621 cycles
+Energy: 584715 uJ, CPU cycles: 42668942 cycles
+Energy: 580504 uJ, CPU cycles: 43999907 cycles
+Energy: 587645 uJ, CPU cycles: 44370174 cycles
+Energy: 577635 uJ, CPU cycles: 43802910 cycles
+Energy: 573058 uJ, CPU cycles: 44096723 cycles
+Energy: 586913 uJ, CPU cycles: 43642769 cycles
+Energy: 593749 uJ, CPU cycles: 44035486 cycles
+Energy: 577147 uJ, CPU cycles: 44114703 cycles
+Energy: 571776 uJ, CPU cycles: 44050848 cycles
+Energy: 587218 uJ, CPU cycles: 43184485 cycles
+Energy: 580687 uJ, CPU cycles: 43783436 cycles
+Energy: 567869 uJ, CPU cycles: 43809963 cycles
+Energy: 601012 uJ, CPU cycles: 44297260 cycles
+Energy: 579650 uJ, CPU cycles: 43952387 cycles
+Energy: 540831 uJ, CPU cycles: 42928604 cycles
+Energy: 565733 uJ, CPU cycles: 43974805 cycles
+Energy: 589354 uJ, CPU cycles: 43824308 cycles
+Energy: 575743 uJ, CPU cycles: 43804287 cycles
+Energy: 592894 uJ, CPU cycles: 43018180 cycles
+Energy: 569701 uJ, CPU cycles: 44154007 cycles
+Energy: 592405 uJ, CPU cycles: 43218687 cycles
+Energy: 536680 uJ, CPU cycles: 43896048 cycles
+Energy: 575011 uJ, CPU cycles: 43778863 cycles
+📊 TLS Sample [2401]: 4423 bytes
+Energy: 544249 uJ, CPU cycles: 43870991 cycles
+Energy: 601194 uJ, CPU cycles: 41806292 cycles
+Energy: 601988 uJ, CPU cycles: 44365818 cycles
+Energy: 613158 uJ, CPU cycles: 44131184 cycles
+Energy: 606749 uJ, CPU cycles: 45549803 cycles
+Energy: 555235 uJ, CPU cycles: 43061339 cycles
+Energy: 579222 uJ, CPU cycles: 44552649 cycles
+Energy: 584655 uJ, CPU cycles: 42302224 cycles
+Energy: 580321 uJ, CPU cycles: 42714339 cycles
+Energy: 527220 uJ, CPU cycles: 44042982 cycles
+Energy: 577818 uJ, CPU cycles: 44084714 cycles
+Energy: 531431 uJ, CPU cycles: 43869730 cycles
+Energy: 579161 uJ, CPU cycles: 43982371 cycles
+Energy: 553221 uJ, CPU cycles: 43762713 cycles
+Energy: 593321 uJ, CPU cycles: 44047236 cycles
+Energy: 578917 uJ, CPU cycles: 43889487 cycles
+Energy: 591368 uJ, CPU cycles: 43535571 cycles
+Energy: 578550 uJ, CPU cycles: 43676137 cycles
+Energy: 538573 uJ, CPU cycles: 43823515 cycles
+Energy: 535826 uJ, CPU cycles: 44018340 cycles
+Energy: 572692 uJ, CPU cycles: 43663703 cycles
+Energy: 568846 uJ, CPU cycles: 43877630 cycles
+Energy: 551695 uJ, CPU cycles: 42502057 cycles
+Energy: 612547 uJ, CPU cycles: 43754423 cycles
+Energy: 572142 uJ, CPU cycles: 44018696 cycles
+Energy: 566954 uJ, CPU cycles: 43861526 cycles
+Energy: 609922 uJ, CPU cycles: 43798453 cycles
+Energy: 654539 uJ, CPU cycles: 49038802 cycles
+Energy: 611143 uJ, CPU cycles: 45648195 cycles
+Energy: 591734 uJ, CPU cycles: 43209000 cycles
+Energy: 578185 uJ, CPU cycles: 43583047 cycles
+Energy: 588804 uJ, CPU cycles: 43827704 cycles
+Energy: 570128 uJ, CPU cycles: 44991914 cycles
+Energy: 543578 uJ, CPU cycles: 43812334 cycles
+Energy: 592161 uJ, CPU cycles: 43849903 cycles
+Energy: 577879 uJ, CPU cycles: 43570113 cycles
+Energy: 531127 uJ, CPU cycles: 43614740 cycles
+Energy: 553588 uJ, CPU cycles: 43980845 cycles
+Energy: 577269 uJ, CPU cycles: 43629628 cycles
+Energy: 548522 uJ, CPU cycles: 43652361 cycles
+Energy: 581968 uJ, CPU cycles: 44183877 cycles
+Energy: 573606 uJ, CPU cycles: 44042041 cycles
+Energy: 570677 uJ, CPU cycles: 43747888 cycles
+Energy: 576659 uJ, CPU cycles: 43973053 cycles
+Energy: 579833 uJ, CPU cycles: 44261683 cycles
+Energy: 591430 uJ, CPU cycles: 44288669 cycles
+Energy: 569090 uJ, CPU cycles: 43917215 cycles
+Energy: 598326 uJ, CPU cycles: 43763760 cycles
+Energy: 568785 uJ, CPU cycles: 43732086 cycles
+Energy: 584593 uJ, CPU cycles: 44177663 cycles
+📊 TLS Sample [2451]: 4423 bytes
+Energy: 575071 uJ, CPU cycles: 43988798 cycles
+Energy: 574095 uJ, CPU cycles: 44176707 cycles
+Energy: 537353 uJ, CPU cycles: 43974962 cycles
+Energy: 548155 uJ, CPU cycles: 43503876 cycles
+Energy: 587706 uJ, CPU cycles: 44391295 cycles
+Energy: 574462 uJ, CPU cycles: 43619129 cycles
+Energy: 546507 uJ, CPU cycles: 43716011 cycles
+Energy: 570434 uJ, CPU cycles: 44178239 cycles
+Energy: 575438 uJ, CPU cycles: 43653147 cycles
+Energy: 580443 uJ, CPU cycles: 44317031 cycles
+Energy: 571531 uJ, CPU cycles: 43728681 cycles
+Energy: 592955 uJ, CPU cycles: 43459943 cycles
+Energy: 571897 uJ, CPU cycles: 43782178 cycles
+Energy: 582213 uJ, CPU cycles: 44850144 cycles
+Energy: 536010 uJ, CPU cycles: 43928371 cycles
+Energy: 544433 uJ, CPU cycles: 42933745 cycles
+Energy: 580077 uJ, CPU cycles: 42671121 cycles
+Energy: 586730 uJ, CPU cycles: 43708828 cycles
+Energy: 574889 uJ, CPU cycles: 43739190 cycles
+Energy: 585082 uJ, CPU cycles: 43868586 cycles
+Energy: 550902 uJ, CPU cycles: 43746086 cycles
+Energy: 586303 uJ, CPU cycles: 42587196 cycles
+Energy: 608458 uJ, CPU cycles: 44652443 cycles
+Energy: 624694 uJ, CPU cycles: 44741062 cycles
+Energy: 532958 uJ, CPU cycles: 43796508 cycles
+Energy: 533812 uJ, CPU cycles: 42897187 cycles
+Energy: 581785 uJ, CPU cycles: 43898085 cycles
+Energy: 528563 uJ, CPU cycles: 43829253 cycles
+Energy: 539671 uJ, CPU cycles: 43772082 cycles
+Energy: 537657 uJ, CPU cycles: 43694942 cycles
+Energy: 547484 uJ, CPU cycles: 43772839 cycles
+Energy: 591185 uJ, CPU cycles: 43997625 cycles
+Energy: 578795 uJ, CPU cycles: 44497431 cycles
+Energy: 566222 uJ, CPU cycles: 43861814 cycles
+Energy: 586058 uJ, CPU cycles: 42836006 cycles
+Energy: 589538 uJ, CPU cycles: 43761900 cycles
+Energy: 574278 uJ, CPU cycles: 43839747 cycles
+Energy: 579039 uJ, CPU cycles: 43960691 cycles
+Energy: 585386 uJ, CPU cycles: 43530300 cycles
+Energy: 581297 uJ, CPU cycles: 43143775 cycles
+Energy: 565733 uJ, CPU cycles: 43543083 cycles
+Energy: 599729 uJ, CPU cycles: 43590475 cycles
+Energy: 591490 uJ, CPU cycles: 43462943 cycles
+Energy: 593321 uJ, CPU cycles: 45015842 cycles
+Energy: 591674 uJ, CPU cycles: 42717968 cycles
+Energy: 591063 uJ, CPU cycles: 44757916 cycles
+Energy: 568053 uJ, CPU cycles: 43894009 cycles
+Energy: 577025 uJ, CPU cycles: 44578118 cycles
+Energy: 578917 uJ, CPU cycles: 43725661 cycles
+Energy: 585265 uJ, CPU cycles: 44201803 cycles
+📊 TLS Sample [2501]: 4423 bytes
+Energy: 583067 uJ, CPU cycles: 43768001 cycles
+Energy: 577818 uJ, CPU cycles: 44398768 cycles
+Energy: 578368 uJ, CPU cycles: 43720913 cycles
+Energy: 586729 uJ, CPU cycles: 42587040 cycles
+Energy: 595885 uJ, CPU cycles: 43642155 cycles
+Energy: 569823 uJ, CPU cycles: 43703187 cycles
+Energy: 580931 uJ, CPU cycles: 43890876 cycles
+Energy: 574828 uJ, CPU cycles: 44210865 cycles
+Energy: 589537 uJ, CPU cycles: 43465027 cycles
+Energy: 591124 uJ, CPU cycles: 42606513 cycles
+Energy: 592283 uJ, CPU cycles: 43684633 cycles
+Energy: 579039 uJ, CPU cycles: 44320869 cycles
+Energy: 595336 uJ, CPU cycles: 43808578 cycles
+Energy: 553649 uJ, CPU cycles: 43751741 cycles
+Energy: 554503 uJ, CPU cycles: 44150274 cycles
+Energy: 541441 uJ, CPU cycles: 44039732 cycles
+Energy: 559385 uJ, CPU cycles: 43544668 cycles
+Energy: 575438 uJ, CPU cycles: 44004575 cycles
+Energy: 588805 uJ, CPU cycles: 43709508 cycles
+Energy: 589110 uJ, CPU cycles: 44701694 cycles
+Energy: 606077 uJ, CPU cycles: 43836521 cycles
+Energy: 642089 uJ, CPU cycles: 45327346 cycles
+Energy: 615111 uJ, CPU cycles: 45564152 cycles
+Energy: 576659 uJ, CPU cycles: 44149475 cycles
+Energy: 574644 uJ, CPU cycles: 44054980 cycles
+Energy: 575316 uJ, CPU cycles: 43507557 cycles
+Energy: 579344 uJ, CPU cycles: 44706450 cycles
+Energy: 578184 uJ, CPU cycles: 43955133 cycles
+Energy: 592528 uJ, CPU cycles: 43487669 cycles
+Energy: 575194 uJ, CPU cycles: 44319140 cycles
+Energy: 546324 uJ, CPU cycles: 43186109 cycles
+Energy: 548155 uJ, CPU cycles: 42821331 cycles
+Energy: 546996 uJ, CPU cycles: 44169831 cycles
+Energy: 566466 uJ, CPU cycles: 43838769 cycles
+Energy: 545592 uJ, CPU cycles: 43756170 cycles
+Energy: 590269 uJ, CPU cycles: 42646434 cycles
+Energy: 578367 uJ, CPU cycles: 44179412 cycles
+Energy: 560728 uJ, CPU cycles: 43852410 cycles
+Energy: 538573 uJ, CPU cycles: 43595118 cycles
+Energy: 586546 uJ, CPU cycles: 43192509 cycles
+Energy: 580382 uJ, CPU cycles: 43959506 cycles
+Energy: 577879 uJ, CPU cycles: 44126548 cycles
+Energy: 540404 uJ, CPU cycles: 43638793 cycles
+Energy: 581603 uJ, CPU cycles: 43630892 cycles
+Energy: 607054 uJ, CPU cycles: 44134758 cycles
+Energy: 605101 uJ, CPU cycles: 45834629 cycles
+Energy: 572570 uJ, CPU cycles: 45460120 cycles
+Energy: 586363 uJ, CPU cycles: 44108039 cycles
+Energy: 556517 uJ, CPU cycles: 42913089 cycles
+Energy: 579223 uJ, CPU cycles: 43908012 cycles
+📊 TLS Sample [2551]: 4423 bytes
+Energy: 611510 uJ, CPU cycles: 44234099 cycles
+Energy: 570738 uJ, CPU cycles: 43741091 cycles
+Energy: 580015 uJ, CPU cycles: 43300329 cycles
+Energy: 581420 uJ, CPU cycles: 44216503 cycles
+Energy: 569762 uJ, CPU cycles: 43669901 cycles
+Energy: 582091 uJ, CPU cycles: 43843855 cycles
+Energy: 575193 uJ, CPU cycles: 44007672 cycles
+Energy: 575194 uJ, CPU cycles: 43768173 cycles
+Energy: 586241 uJ, CPU cycles: 43199626 cycles
+Energy: 592711 uJ, CPU cycles: 43723562 cycles
+Energy: 578368 uJ, CPU cycles: 43841967 cycles
+Energy: 590148 uJ, CPU cycles: 43828934 cycles
+Energy: 550413 uJ, CPU cycles: 42223649 cycles
+Energy: 609068 uJ, CPU cycles: 43652235 cycles
+Energy: 573729 uJ, CPU cycles: 43960881 cycles
+Energy: 551451 uJ, CPU cycles: 43938250 cycles
+Energy: 549254 uJ, CPU cycles: 43280967 cycles
+Energy: 581175 uJ, CPU cycles: 44522450 cycles
+Energy: 537962 uJ, CPU cycles: 43666663 cycles
+Energy: 543090 uJ, CPU cycles: 43682697 cycles
+Energy: 582762 uJ, CPU cycles: 43204059 cycles
+Energy: 591429 uJ, CPU cycles: 42024990 cycles
+Energy: 586974 uJ, CPU cycles: 43714358 cycles
+Energy: 580748 uJ, CPU cycles: 44252918 cycles
+Energy: 587340 uJ, CPU cycles: 44279694 cycles
+Energy: 587279 uJ, CPU cycles: 44218321 cycles
+Energy: 580504 uJ, CPU cycles: 42528727 cycles
+Energy: 589171 uJ, CPU cycles: 43496935 cycles
+Energy: 587218 uJ, CPU cycles: 43342458 cycles
+Energy: 581603 uJ, CPU cycles: 43741326 cycles
+Energy: 577269 uJ, CPU cycles: 43656333 cycles
+Energy: 578490 uJ, CPU cycles: 43516601 cycles
+Energy: 549071 uJ, CPU cycles: 43783461 cycles
+Energy: 585387 uJ, CPU cycles: 44073684 cycles
+Energy: 588682 uJ, CPU cycles: 43790662 cycles
+Energy: 526793 uJ, CPU cycles: 43480732 cycles
+Energy: 583007 uJ, CPU cycles: 43717893 cycles
+Energy: 579528 uJ, CPU cycles: 43859922 cycles
+Energy: 588439 uJ, CPU cycles: 44202596 cycles
+Energy: 585509 uJ, CPU cycles: 44585654 cycles
+Energy: 583312 uJ, CPU cycles: 42852635 cycles
+Energy: 575316 uJ, CPU cycles: 43629190 cycles
+Energy: 541380 uJ, CPU cycles: 43802323 cycles
+Energy: 571715 uJ, CPU cycles: 43420088 cycles
+Energy: 578428 uJ, CPU cycles: 43799813 cycles
+Energy: 544738 uJ, CPU cycles: 43145321 cycles
+Energy: 571898 uJ, CPU cycles: 43577597 cycles
+Energy: 548522 uJ, CPU cycles: 44021249 cycles
+Energy: 540709 uJ, CPU cycles: 43844748 cycles
+Energy: 557494 uJ, CPU cycles: 42341394 cycles
+📊 TLS Sample [2601]: 4423 bytes
+Energy: 589354 uJ, CPU cycles: 42610883 cycles
+Energy: 580077 uJ, CPU cycles: 43907818 cycles
+Energy: 590148 uJ, CPU cycles: 43993177 cycles
+Energy: 586791 uJ, CPU cycles: 43517110 cycles
+Energy: 579894 uJ, CPU cycles: 43077813 cycles
+Energy: 581847 uJ, CPU cycles: 43838179 cycles
+Energy: 582884 uJ, CPU cycles: 44087400 cycles
+Energy: 574278 uJ, CPU cycles: 43913328 cycles
+Energy: 562804 uJ, CPU cycles: 43827101 cycles
+Energy: 555723 uJ, CPU cycles: 42556303 cycles
+Energy: 589965 uJ, CPU cycles: 43588772 cycles
+Energy: 580382 uJ, CPU cycles: 43838410 cycles
+Energy: 582091 uJ, CPU cycles: 43837000 cycles
+Energy: 585448 uJ, CPU cycles: 42949590 cycles
+Energy: 583677 uJ, CPU cycles: 44215389 cycles
+Energy: 571653 uJ, CPU cycles: 43862624 cycles
+Energy: 590391 uJ, CPU cycles: 43998750 cycles
+Energy: 574889 uJ, CPU cycles: 43638667 cycles
+Energy: 575743 uJ, CPU cycles: 43400323 cycles
+Energy: 587584 uJ, CPU cycles: 42932830 cycles
+Energy: 591124 uJ, CPU cycles: 45486546 cycles
+Energy: 577635 uJ, CPU cycles: 44682907 cycles
+Energy: 592467 uJ, CPU cycles: 43809647 cycles
+Energy: 551512 uJ, CPU cycles: 43105283 cycles
+Energy: 565733 uJ, CPU cycles: 44195272 cycles
+Energy: 591429 uJ, CPU cycles: 43556349 cycles
+Energy: 578856 uJ, CPU cycles: 43735626 cycles
+Energy: 579833 uJ, CPU cycles: 43462487 cycles
+Energy: 599547 uJ, CPU cycles: 42791587 cycles
+Energy: 582884 uJ, CPU cycles: 42309160 cycles
+Energy: 534240 uJ, CPU cycles: 43898722 cycles
+Energy: 562682 uJ, CPU cycles: 44102848 cycles
+Energy: 589842 uJ, CPU cycles: 43580365 cycles
+Energy: 572813 uJ, CPU cycles: 43682155 cycles
+Energy: 589964 uJ, CPU cycles: 45144152 cycles
+Energy: 580321 uJ, CPU cycles: 43814097 cycles
+Energy: 593870 uJ, CPU cycles: 42724579 cycles
+Energy: 577940 uJ, CPU cycles: 43466517 cycles
+Energy: 613951 uJ, CPU cycles: 43169666 cycles
+Energy: 609007 uJ, CPU cycles: 44551808 cycles
+Energy: 595335 uJ, CPU cycles: 44654526 cycles
+Energy: 533813 uJ, CPU cycles: 43240223 cycles
+Energy: 578246 uJ, CPU cycles: 44154702 cycles
+Energy: 582152 uJ, CPU cycles: 43844752 cycles
+Energy: 576720 uJ, CPU cycles: 43563898 cycles
+Energy: 594359 uJ, CPU cycles: 43307187 cycles
+Energy: 578673 uJ, CPU cycles: 43633710 cycles
+Energy: 576475 uJ, CPU cycles: 43961261 cycles
+Energy: 589476 uJ, CPU cycles: 43226210 cycles
+Energy: 579589 uJ, CPU cycles: 43980956 cycles
+📊 TLS Sample [2651]: 4423 bytes
+Energy: 589781 uJ, CPU cycles: 44096474 cycles
+Energy: 588865 uJ, CPU cycles: 44553867 cycles
+Energy: 582213 uJ, CPU cycles: 43748809 cycles
+Energy: 589476 uJ, CPU cycles: 43964275 cycles
+Energy: 584105 uJ, CPU cycles: 43828779 cycles
+Energy: 592528 uJ, CPU cycles: 42564361 cycles
+Energy: 551940 uJ, CPU cycles: 42495447 cycles
+Energy: 617552 uJ, CPU cycles: 43830720 cycles
+Energy: 564940 uJ, CPU cycles: 43953642 cycles
+Energy: 574827 uJ, CPU cycles: 44087483 cycles
+Energy: 545775 uJ, CPU cycles: 43049213 cycles
+Energy: 625853 uJ, CPU cycles: 42966553 cycles
+Energy: 667235 uJ, CPU cycles: 44824073 cycles
+Energy: 654234 uJ, CPU cycles: 46500545 cycles
+Energy: 573607 uJ, CPU cycles: 44419253 cycles
+Energy: 570433 uJ, CPU cycles: 43529591 cycles
+Energy: 587035 uJ, CPU cycles: 43990544 cycles
+Energy: 565795 uJ, CPU cycles: 43606216 cycles
+Energy: 594847 uJ, CPU cycles: 42844201 cycles
+Energy: 592528 uJ, CPU cycles: 43924387 cycles
+Energy: 576720 uJ, CPU cycles: 43775648 cycles
+Energy: 584227 uJ, CPU cycles: 43876082 cycles
+Energy: 572936 uJ, CPU cycles: 43562476 cycles
+Energy: 587828 uJ, CPU cycles: 42583428 cycles
+Energy: 577818 uJ, CPU cycles: 44028039 cycles
+Energy: 577086 uJ, CPU cycles: 43730051 cycles
+Energy: 579832 uJ, CPU cycles: 43758092 cycles
+Energy: 578185 uJ, CPU cycles: 43776503 cycles
+Energy: 574766 uJ, CPU cycles: 43403425 cycles
+Energy: 562071 uJ, CPU cycles: 43556519 cycles
+Energy: 579833 uJ, CPU cycles: 43958416 cycles
+Energy: 581542 uJ, CPU cycles: 43515019 cycles
+Energy: 532897 uJ, CPU cycles: 43245300 cycles
+Energy: 621824 uJ, CPU cycles: 44884743 cycles
+Energy: 582518 uJ, CPU cycles: 43821590 cycles
+Energy: 578795 uJ, CPU cycles: 44076562 cycles
+Energy: 602903 uJ, CPU cycles: 42753735 cycles
+Energy: 585326 uJ, CPU cycles: 43769730 cycles
+Energy: 573668 uJ, CPU cycles: 44191310 cycles
+Energy: 574095 uJ, CPU cycles: 43774698 cycles
+Energy: 576232 uJ, CPU cycles: 43965652 cycles
+Energy: 592345 uJ, CPU cycles: 43758534 cycles
+Energy: 559386 uJ, CPU cycles: 43126883 cycles
+Energy: 580199 uJ, CPU cycles: 43901001 cycles
+Energy: 579466 uJ, CPU cycles: 43900937 cycles
+Energy: 583678 uJ, CPU cycles: 44138285 cycles
+Energy: 589781 uJ, CPU cycles: 43988602 cycles
+Energy: 543028 uJ, CPU cycles: 43893639 cycles
+Energy: 547484 uJ, CPU cycles: 43808145 cycles
+Energy: 539977 uJ, CPU cycles: 43946958 cycles
+📊 TLS Sample [2701]: 4423 bytes
+Energy: 556762 uJ, CPU cycles: 43588143 cycles
+Energy: 569701 uJ, CPU cycles: 43067142 cycles
+Energy: 577391 uJ, CPU cycles: 43759020 cycles
+Energy: 577941 uJ, CPU cycles: 43202793 cycles
+Energy: 585142 uJ, CPU cycles: 43887032 cycles
+Energy: 564818 uJ, CPU cycles: 43783991 cycles
+Energy: 591918 uJ, CPU cycles: 44183070 cycles
+Energy: 582579 uJ, CPU cycles: 44577027 cycles
+Energy: 589415 uJ, CPU cycles: 43264067 cycles
+Energy: 597227 uJ, CPU cycles: 43586578 cycles
+Energy: 580260 uJ, CPU cycles: 43116292 cycles
+Energy: 589476 uJ, CPU cycles: 44108117 cycles
+Energy: 583738 uJ, CPU cycles: 43557612 cycles
+Energy: 594176 uJ, CPU cycles: 42563258 cycles
+Energy: 567808 uJ, CPU cycles: 44739831 cycles
+Energy: 588561 uJ, CPU cycles: 43205248 cycles
+Energy: 567321 uJ, CPU cycles: 43892526 cycles
+Energy: 584410 uJ, CPU cycles: 43817372 cycles
+Energy: 570616 uJ, CPU cycles: 44086379 cycles
+Energy: 593688 uJ, CPU cycles: 43870188 cycles
+Energy: 567930 uJ, CPU cycles: 43562588 cycles
+Energy: 580870 uJ, CPU cycles: 43615075 cycles
+Energy: 588072 uJ, CPU cycles: 43578051 cycles
+Energy: 591246 uJ, CPU cycles: 43583475 cycles
+Energy: 593382 uJ, CPU cycles: 43474281 cycles
+Energy: 577147 uJ, CPU cycles: 43578035 cycles
+Energy: 569945 uJ, CPU cycles: 43697463 cycles
+Energy: 535216 uJ, CPU cycles: 42971721 cycles
+Energy: 569212 uJ, CPU cycles: 43895933 cycles
+Energy: 579406 uJ, CPU cycles: 44005969 cycles
+Energy: 591246 uJ, CPU cycles: 43556541 cycles
+Energy: 587889 uJ, CPU cycles: 43090127 cycles
+Energy: 537047 uJ, CPU cycles: 43780023 cycles
+Energy: 544310 uJ, CPU cycles: 43795561 cycles
+Energy: 582091 uJ, CPU cycles: 44441138 cycles
+Energy: 531248 uJ, CPU cycles: 43634097 cycles
+Energy: 571592 uJ, CPU cycles: 44638055 cycles
+Energy: 576780 uJ, CPU cycles: 43845672 cycles
+Energy: 568968 uJ, CPU cycles: 43982314 cycles
+Energy: 584044 uJ, CPU cycles: 44314824 cycles
+Energy: 537169 uJ, CPU cycles: 43708683 cycles
+Energy: 532042 uJ, CPU cycles: 44459094 cycles
+Energy: 576476 uJ, CPU cycles: 43776577 cycles
+Energy: 572265 uJ, CPU cycles: 43384219 cycles
+Energy: 565428 uJ, CPU cycles: 43249415 cycles
+Energy: 543761 uJ, CPU cycles: 43572576 cycles
+Energy: 634703 uJ, CPU cycles: 44977594 cycles
+Energy: 572203 uJ, CPU cycles: 43736831 cycles
+Energy: 571715 uJ, CPU cycles: 43707085 cycles
+Energy: 549559 uJ, CPU cycles: 43220864 cycles
+📊 TLS Sample [2751]: 4423 bytes
+Energy: 589109 uJ, CPU cycles: 43824957 cycles
+Energy: 576598 uJ, CPU cycles: 42904825 cycles
+Energy: 592284 uJ, CPU cycles: 43409954 cycles
+Energy: 581969 uJ, CPU cycles: 43382587 cycles
+Energy: 591246 uJ, CPU cycles: 43764783 cycles
+Energy: 609984 uJ, CPU cycles: 44262850 cycles
+Energy: 619200 uJ, CPU cycles: 44635149 cycles
+Energy: 591551 uJ, CPU cycles: 45673006 cycles
+Energy: 577758 uJ, CPU cycles: 43548946 cycles
+Energy: 587645 uJ, CPU cycles: 42903448 cycles
+Energy: 587645 uJ, CPU cycles: 43462758 cycles
+Energy: 588316 uJ, CPU cycles: 44190393 cycles
+Energy: 585997 uJ, CPU cycles: 43641390 cycles
+Energy: 581114 uJ, CPU cycles: 43756955 cycles
+Energy: 585509 uJ, CPU cycles: 43424712 cycles
+Energy: 575255 uJ, CPU cycles: 43794981 cycles
+Energy: 570982 uJ, CPU cycles: 43750972 cycles
+Energy: 533141 uJ, CPU cycles: 43580541 cycles
+Energy: 540099 uJ, CPU cycles: 43414431 cycles
+Energy: 574584 uJ, CPU cycles: 42791164 cycles
+Energy: 577513 uJ, CPU cycles: 43670877 cycles
+Energy: 592955 uJ, CPU cycles: 43704601 cycles
+Energy: 568968 uJ, CPU cycles: 44085932 cycles
+Energy: 593688 uJ, CPU cycles: 43497423 cycles
+Energy: 549925 uJ, CPU cycles: 42528511 cycles
+Energy: 525206 uJ, CPU cycles: 43704607 cycles
+Energy: 581481 uJ, CPU cycles: 43773315 cycles
+Energy: 591002 uJ, CPU cycles: 45034642 cycles
+Energy: 569212 uJ, CPU cycles: 44094575 cycles
+Energy: 618712 uJ, CPU cycles: 44530533 cycles
+Energy: 609374 uJ, CPU cycles: 45032186 cycles
+Energy: 633848 uJ, CPU cycles: 46416381 cycles
+Energy: 593077 uJ, CPU cycles: 43370894 cycles
+Energy: 589720 uJ, CPU cycles: 44036161 cycles
+Energy: 583556 uJ, CPU cycles: 43546062 cycles
+Energy: 595336 uJ, CPU cycles: 43529109 cycles
+Energy: 563231 uJ, CPU cycles: 43748450 cycles
+Energy: 585326 uJ, CPU cycles: 43430324 cycles
+Energy: 579466 uJ, CPU cycles: 44003247 cycles
+Energy: 591795 uJ, CPU cycles: 43613297 cycles
+Energy: 571959 uJ, CPU cycles: 43898520 cycles
+Energy: 591795 uJ, CPU cycles: 43960350 cycles
+Energy: 588805 uJ, CPU cycles: 42592734 cycles
+Energy: 579100 uJ, CPU cycles: 44096238 cycles
+Energy: 578246 uJ, CPU cycles: 43892661 cycles
+Energy: 580810 uJ, CPU cycles: 43793940 cycles
+Energy: 569212 uJ, CPU cycles: 43870476 cycles
+Energy: 599730 uJ, CPU cycles: 44293192 cycles
+Energy: 584899 uJ, CPU cycles: 44770185 cycles
+Energy: 591062 uJ, CPU cycles: 43878604 cycles
+📊 TLS Sample [2801]: 4423 bytes
+Energy: 580138 uJ, CPU cycles: 42999536 cycles
+Energy: 592894 uJ, CPU cycles: 43109911 cycles
+Energy: 573851 uJ, CPU cycles: 44080224 cycles
+Energy: 576170 uJ, CPU cycles: 43837595 cycles
+Energy: 572020 uJ, CPU cycles: 44155274 cycles
+Energy: 584960 uJ, CPU cycles: 44063964 cycles
+Energy: 578062 uJ, CPU cycles: 43520131 cycles
+Energy: 581785 uJ, CPU cycles: 42916809 cycles
+Energy: 580687 uJ, CPU cycles: 44605399 cycles
+Energy: 595030 uJ, CPU cycles: 43432372 cycles
+Energy: 592283 uJ, CPU cycles: 43881718 cycles
+Energy: 578612 uJ, CPU cycles: 44173740 cycles
+Energy: 529540 uJ, CPU cycles: 44582349 cycles
+Energy: 544310 uJ, CPU cycles: 43692465 cycles
+Energy: 539000 uJ, CPU cycles: 42578581 cycles
+Energy: 582702 uJ, CPU cycles: 44318514 cycles
+Energy: 570494 uJ, CPU cycles: 44590616 cycles
+Energy: 585509 uJ, CPU cycles: 43582637 cycles
+Energy: 579161 uJ, CPU cycles: 43839591 cycles
+Energy: 580077 uJ, CPU cycles: 43525381 cycles
+Energy: 583921 uJ, CPU cycles: 43857855 cycles
+Energy: 569212 uJ, CPU cycles: 43505971 cycles
+Energy: 589171 uJ, CPU cycles: 44001681 cycles
+Energy: 581847 uJ, CPU cycles: 43730713 cycles
+Energy: 586974 uJ, CPU cycles: 42764704 cycles
+Energy: 587034 uJ, CPU cycles: 43852134 cycles
+Energy: 587401 uJ, CPU cycles: 43810429 cycles
+Energy: 581908 uJ, CPU cycles: 44100456 cycles
+Energy: 593749 uJ, CPU cycles: 43511019 cycles
+Energy: 587462 uJ, CPU cycles: 43439581 cycles
+Energy: 527526 uJ, CPU cycles: 43784067 cycles
+Energy: 585020 uJ, CPU cycles: 43653581 cycles
+Energy: 599608 uJ, CPU cycles: 44144499 cycles
+Energy: 585814 uJ, CPU cycles: 43889175 cycles
+Energy: 589415 uJ, CPU cycles: 43441773 cycles
+Energy: 578612 uJ, CPU cycles: 44033471 cycles
+Energy: 584837 uJ, CPU cycles: 43279759 cycles
+Energy: 588866 uJ, CPU cycles: 44059672 cycles
+Energy: 576964 uJ, CPU cycles: 44234349 cycles
+Energy: 563903 uJ, CPU cycles: 44147405 cycles
+Energy: 589781 uJ, CPU cycles: 45094431 cycles
+Energy: 524535 uJ, CPU cycles: 43848122 cycles
+Energy: 534362 uJ, CPU cycles: 43375125 cycles
+Energy: 585813 uJ, CPU cycles: 43941986 cycles
+Energy: 544981 uJ, CPU cycles: 43791380 cycles
+Energy: 572630 uJ, CPU cycles: 43966747 cycles
+Energy: 572509 uJ, CPU cycles: 43867266 cycles
+Energy: 597472 uJ, CPU cycles: 43022931 cycles
+Energy: 518737 uJ, CPU cycles: 43933025 cycles
+Energy: 565062 uJ, CPU cycles: 44056253 cycles
+📊 TLS Sample [2851]: 4423 bytes
+Energy: 580138 uJ, CPU cycles: 43563361 cycles
+Energy: 583495 uJ, CPU cycles: 43563739 cycles
+Energy: 574217 uJ, CPU cycles: 43693457 cycles
+Energy: 587218 uJ, CPU cycles: 43703373 cycles
+Energy: 582579 uJ, CPU cycles: 44009666 cycles
+Energy: 552916 uJ, CPU cycles: 43590875 cycles
+Energy: 576964 uJ, CPU cycles: 43217554 cycles
+Energy: 579527 uJ, CPU cycles: 44089538 cycles
+Energy: 536071 uJ, CPU cycles: 43749859 cycles
+Energy: 607970 uJ, CPU cycles: 42752635 cycles
+Energy: 593077 uJ, CPU cycles: 43251722 cycles
+Energy: 584959 uJ, CPU cycles: 42889450 cycles
+Energy: 588194 uJ, CPU cycles: 44106873 cycles
+Energy: 523131 uJ, CPU cycles: 43814037 cycles
+Energy: 569639 uJ, CPU cycles: 43817469 cycles
+Energy: 529722 uJ, CPU cycles: 43404380 cycles
+Energy: 582762 uJ, CPU cycles: 43455278 cycles
+Energy: 582762 uJ, CPU cycles: 43739135 cycles
+Energy: 551085 uJ, CPU cycles: 43513552 cycles
+Energy: 535826 uJ, CPU cycles: 43887616 cycles
+Energy: 588987 uJ, CPU cycles: 44290741 cycles
+Energy: 572692 uJ, CPU cycles: 45271705 cycles
+Energy: 573973 uJ, CPU cycles: 44011570 cycles
+Energy: 614928 uJ, CPU cycles: 44459896 cycles
+Energy: 626708 uJ, CPU cycles: 45314216 cycles
+Energy: 592467 uJ, CPU cycles: 44762620 cycles
+Energy: 597167 uJ, CPU cycles: 44327766 cycles
+Energy: 534545 uJ, CPU cycles: 43697346 cycles
+Energy: 529906 uJ, CPU cycles: 44154888 cycles
+Energy: 538634 uJ, CPU cycles: 43213584 cycles
+Energy: 554564 uJ, CPU cycles: 43878980 cycles
+Energy: 554075 uJ, CPU cycles: 42167959 cycles
+Energy: 536680 uJ, CPU cycles: 42821402 cycles
+Energy: 596678 uJ, CPU cycles: 44047960 cycles
+Energy: 546568 uJ, CPU cycles: 42425456 cycles
+Energy: 584838 uJ, CPU cycles: 44072429 cycles
+Energy: 539366 uJ, CPU cycles: 43456095 cycles
+Energy: 579955 uJ, CPU cycles: 43769832 cycles
+Energy: 573912 uJ, CPU cycles: 44203823 cycles
+Energy: 554381 uJ, CPU cycles: 42929937 cycles
+Energy: 582823 uJ, CPU cycles: 43799753 cycles
+Energy: 578002 uJ, CPU cycles: 43971957 cycles
+Energy: 555113 uJ, CPU cycles: 44475288 cycles
+Energy: 579405 uJ, CPU cycles: 43780340 cycles
+Energy: 548583 uJ, CPU cycles: 43908448 cycles
+Energy: 584288 uJ, CPU cycles: 44684910 cycles
+Energy: 586851 uJ, CPU cycles: 43519366 cycles
+Energy: 623107 uJ, CPU cycles: 44625002 cycles
+Energy: 657469 uJ, CPU cycles: 45448930 cycles
+Energy: 585326 uJ, CPU cycles: 45739550 cycles
+📊 TLS Sample [2901]: 4423 bytes
+Energy: 545287 uJ, CPU cycles: 42936436 cycles
+Energy: 585570 uJ, CPU cycles: 44175589 cycles
+Energy: 594847 uJ, CPU cycles: 44964443 cycles
+Energy: 584044 uJ, CPU cycles: 44284246 cycles
+Energy: 579650 uJ, CPU cycles: 44637985 cycles
+Energy: 581968 uJ, CPU cycles: 43833161 cycles
+Energy: 539245 uJ, CPU cycles: 42960588 cycles
+Energy: 553222 uJ, CPU cycles: 43208724 cycles
+Energy: 540038 uJ, CPU cycles: 43628601 cycles
+Energy: 580748 uJ, CPU cycles: 44325803 cycles
+Energy: 570555 uJ, CPU cycles: 43608833 cycles
+Energy: 587279 uJ, CPU cycles: 43032518 cycles
+Energy: 585326 uJ, CPU cycles: 43946912 cycles
+Energy: 538878 uJ, CPU cycles: 43509167 cycles
+Energy: 537841 uJ, CPU cycles: 43396451 cycles
+Energy: 620787 uJ, CPU cycles: 43770592 cycles
+Energy: 581298 uJ, CPU cycles: 43881573 cycles
+Energy: 585753 uJ, CPU cycles: 43863151 cycles
+Energy: 543700 uJ, CPU cycles: 42962887 cycles
+Energy: 578734 uJ, CPU cycles: 43763672 cycles
+Energy: 597228 uJ, CPU cycles: 43746637 cycles
+Energy: 577391 uJ, CPU cycles: 43956220 cycles
+Energy: 588011 uJ, CPU cycles: 43264674 cycles
+Energy: 587523 uJ, CPU cycles: 43929888 cycles
+Energy: 548888 uJ, CPU cycles: 43625290 cycles
+Energy: 582641 uJ, CPU cycles: 43958352 cycles
+Energy: 544981 uJ, CPU cycles: 43517084 cycles
+Energy: 594542 uJ, CPU cycles: 44072470 cycles
+Energy: 584349 uJ, CPU cycles: 43994171 cycles
+Energy: 577757 uJ, CPU cycles: 43635879 cycles
+Energy: 579283 uJ, CPU cycles: 43728063 cycles
+Energy: 576537 uJ, CPU cycles: 43994139 cycles
+Energy: 575865 uJ, CPU cycles: 43938688 cycles
+Energy: 590880 uJ, CPU cycles: 44199962 cycles
+Energy: 587401 uJ, CPU cycles: 44696340 cycles
+Energy: 550658 uJ, CPU cycles: 42834560 cycles
+Energy: 580687 uJ, CPU cycles: 43648855 cycles
+Energy: 556883 uJ, CPU cycles: 42312887 cycles
+Energy: 574889 uJ, CPU cycles: 44633005 cycles
+Energy: 588500 uJ, CPU cycles: 44216486 cycles
+Energy: 592832 uJ, CPU cycles: 42823697 cycles
+Energy: 588560 uJ, CPU cycles: 43791289 cycles
+Energy: 563842 uJ, CPU cycles: 43974398 cycles
+Energy: 581176 uJ, CPU cycles: 43951991 cycles
+Energy: 571104 uJ, CPU cycles: 43680763 cycles
+Energy: 592283 uJ, CPU cycles: 43391363 cycles
+Energy: 576292 uJ, CPU cycles: 44204917 cycles
+Energy: 577757 uJ, CPU cycles: 44192121 cycles
+Energy: 567564 uJ, CPU cycles: 43930123 cycles
+Energy: 589354 uJ, CPU cycles: 43709452 cycles
+📊 TLS Sample [2951]: 4423 bytes
+Energy: 623167 uJ, CPU cycles: 44450926 cycles
+Energy: 578002 uJ, CPU cycles: 44446987 cycles
+Energy: 576903 uJ, CPU cycles: 43963326 cycles
+Energy: 568724 uJ, CPU cycles: 43685893 cycles
+Energy: 588011 uJ, CPU cycles: 43866175 cycles
+Energy: 591674 uJ, CPU cycles: 43913047 cycles
+Energy: 583739 uJ, CPU cycles: 44089924 cycles
+Energy: 595091 uJ, CPU cycles: 43895375 cycles
+Energy: 542601 uJ, CPU cycles: 42693858 cycles
+Energy: 540831 uJ, CPU cycles: 43968943 cycles
+Energy: 570495 uJ, CPU cycles: 43817752 cycles
+Energy: 569518 uJ, CPU cycles: 44596715 cycles
+Energy: 585752 uJ, CPU cycles: 43811730 cycles
+Energy: 573179 uJ, CPU cycles: 42791162 cycles
+Energy: 541258 uJ, CPU cycles: 42902793 cycles
+Energy: 586425 uJ, CPU cycles: 44837569 cycles
+Energy: 579466 uJ, CPU cycles: 43644269 cycles
+Energy: 538023 uJ, CPU cycles: 43345235 cycles
+Energy: 575927 uJ, CPU cycles: 43280439 cycles
+Energy: 589843 uJ, CPU cycles: 43991160 cycles
+Energy: 571349 uJ, CPU cycles: 44427167 cycles
+Energy: 583494 uJ, CPU cycles: 43922153 cycles
+Energy: 540099 uJ, CPU cycles: 42614088 cycles
+Energy: 549498 uJ, CPU cycles: 43676700 cycles
+Energy: 592344 uJ, CPU cycles: 43385313 cycles
+Energy: 604307 uJ, CPU cycles: 43351969 cycles
+Energy: 570982 uJ, CPU cycles: 44516513 cycles
+Energy: 578734 uJ, CPU cycles: 44026632 cycles
+Energy: 582457 uJ, CPU cycles: 43917002 cycles
+Energy: 586546 uJ, CPU cycles: 44009865 cycles
+Energy: 578368 uJ, CPU cycles: 43714348 cycles
+Energy: 583067 uJ, CPU cycles: 45051618 cycles
+Energy: 586180 uJ, CPU cycles: 43765717 cycles
+Energy: 595640 uJ, CPU cycles: 43414387 cycles
+Energy: 531554 uJ, CPU cycles: 42827392 cycles
+Energy: 541014 uJ, CPU cycles: 43599057 cycles
+Energy: 594847 uJ, CPU cycles: 43420564 cycles
+Energy: 534300 uJ, CPU cycles: 43665127 cycles
+Energy: 535521 uJ, CPU cycles: 43258642 cycles
+Energy: 590330 uJ, CPU cycles: 44467040 cycles
+Energy: 590880 uJ, CPU cycles: 43551015 cycles
+Energy: 625365 uJ, CPU cycles: 44381515 cycles
+Energy: 668639 uJ, CPU cycles: 46511592 cycles
+Energy: 575621 uJ, CPU cycles: 44602442 cycles
+Energy: 589598 uJ, CPU cycles: 43675483 cycles
+Energy: 585753 uJ, CPU cycles: 44351471 cycles
+Energy: 591063 uJ, CPU cycles: 43285302 cycles
+Energy: 571104 uJ, CPU cycles: 45052124 cycles
+Energy: 591613 uJ, CPU cycles: 43696486 cycles
+Energy: 580138 uJ, CPU cycles: 44064313 cycles
+📊 TLS Sample [3001]: 4423 bytes
+Energy: 575255 uJ, CPU cycles: 44332204 cycles
+Energy: 581481 uJ, CPU cycles: 44057627 cycles
+Energy: 579955 uJ, CPU cycles: 43496499 cycles
+Energy: 582823 uJ, CPU cycles: 43161310 cycles
+Energy: 586607 uJ, CPU cycles: 43467363 cycles
+Energy: 598143 uJ, CPU cycles: 43760515 cycles
+Energy: 583739 uJ, CPU cycles: 44380757 cycles
+Energy: 583922 uJ, CPU cycles: 44543993 cycles
+Energy: 577513 uJ, CPU cycles: 42475733 cycles
+Energy: 587401 uJ, CPU cycles: 43462579 cycles
+Energy: 581420 uJ, CPU cycles: 43059096 cycles
+Energy: 524840 uJ, CPU cycles: 43885528 cycles
+Energy: 566954 uJ, CPU cycles: 43842739 cycles
+Energy: 589232 uJ, CPU cycles: 43896115 cycles
+Energy: 573179 uJ, CPU cycles: 43364854 cycles
+Energy: 602965 uJ, CPU cycles: 44662902 cycles
+Energy: 635801 uJ, CPU cycles: 46091109 cycles
+Energy: 590941 uJ, CPU cycles: 43401301 cycles
+Energy: 575132 uJ, CPU cycles: 44312527 cycles
+Energy: 590391 uJ, CPU cycles: 43870384 cycles
+Energy: 588621 uJ, CPU cycles: 43043618 cycles
+Energy: 586058 uJ, CPU cycles: 43988984 cycles
+Energy: 572509 uJ, CPU cycles: 43975938 cycles
+Energy: 600523 uJ, CPU cycles: 43632841 cycles
+Energy: 565977 uJ, CPU cycles: 44137693 cycles
+Energy: 547850 uJ, CPU cycles: 43821691 cycles
+Energy: 538451 uJ, CPU cycles: 43723380 cycles
+Energy: 571593 uJ, CPU cycles: 43635332 cycles
+Energy: 586791 uJ, CPU cycles: 43979433 cycles
+Energy: 571837 uJ, CPU cycles: 43872647 cycles
+Energy: 543700 uJ, CPU cycles: 43620852 cycles
+Energy: 583556 uJ, CPU cycles: 43847504 cycles
+Energy: 588499 uJ, CPU cycles: 43924958 cycles
+Energy: 582457 uJ, CPU cycles: 42969099 cycles
+Energy: 525450 uJ, CPU cycles: 43387119 cycles
+Energy: 567931 uJ, CPU cycles: 43836839 cycles
+Energy: 575987 uJ, CPU cycles: 42916429 cycles
+Energy: 525572 uJ, CPU cycles: 43864358 cycles
+Energy: 585387 uJ, CPU cycles: 43448565 cycles
+Energy: 539671 uJ, CPU cycles: 43638782 cycles
+Energy: 576781 uJ, CPU cycles: 44106037 cycles
+Energy: 570860 uJ, CPU cycles: 44121592 cycles
+Energy: 588500 uJ, CPU cycles: 43784208 cycles
+Energy: 578490 uJ, CPU cycles: 43948458 cycles
+Energy: 539061 uJ, CPU cycles: 42255370 cycles
+Energy: 574218 uJ, CPU cycles: 43703145 cycles
+Energy: 551085 uJ, CPU cycles: 43983452 cycles
+Energy: 546385 uJ, CPU cycles: 43762487 cycles
+Energy: 589354 uJ, CPU cycles: 43549432 cycles
+Energy: 545347 uJ, CPU cycles: 43631485 cycles
+📊 TLS Sample [3051]: 4423 bytes
+Energy: 544310 uJ, CPU cycles: 43411700 cycles
+Energy: 611693 uJ, CPU cycles: 43642038 cycles
+Energy: 542418 uJ, CPU cycles: 42409611 cycles
+Energy: 587278 uJ, CPU cycles: 43275898 cycles
+Energy: 584105 uJ, CPU cycles: 44046777 cycles
+Energy: 588744 uJ, CPU cycles: 43906004 cycles
+Energy: 580138 uJ, CPU cycles: 43880244 cycles
+Energy: 582640 uJ, CPU cycles: 43084494 cycles
+Energy: 567870 uJ, CPU cycles: 43849569 cycles
+Energy: 575194 uJ, CPU cycles: 44821743 cycles
+Energy: 583067 uJ, CPU cycles: 43911366 cycles
+Energy: 545714 uJ, CPU cycles: 43742488 cycles
+Energy: 581175 uJ, CPU cycles: 43789060 cycles
+Energy: 542540 uJ, CPU cycles: 43689528 cycles
+Energy: 542296 uJ, CPU cycles: 43638876 cycles
+Energy: 598570 uJ, CPU cycles: 43182007 cycles
+Energy: 593565 uJ, CPU cycles: 43611532 cycles
+Energy: 583617 uJ, CPU cycles: 43750561 cycles
+Energy: 583677 uJ, CPU cycles: 43809498 cycles
+Energy: 578795 uJ, CPU cycles: 43612642 cycles
+Energy: 552550 uJ, CPU cycles: 43459855 cycles
+Energy: 585509 uJ, CPU cycles: 43233419 cycles
+Energy: 575621 uJ, CPU cycles: 44133706 cycles
+Energy: 571348 uJ, CPU cycles: 43886507 cycles
+Energy: 582823 uJ, CPU cycles: 44344584 cycles
+Energy: 592650 uJ, CPU cycles: 44248096 cycles
+Energy: 546935 uJ, CPU cycles: 43210720 cycles
+Energy: 599059 uJ, CPU cycles: 44998809 cycles
+Energy: 581603 uJ, CPU cycles: 43765404 cycles
+Energy: 581480 uJ, CPU cycles: 43565147 cycles
+Energy: 572448 uJ, CPU cycles: 43948514 cycles
+Energy: 596251 uJ, CPU cycles: 44229727 cycles
+Energy: 576964 uJ, CPU cycles: 43879876 cycles
+Energy: 585936 uJ, CPU cycles: 43176477 cycles
+Energy: 574279 uJ, CPU cycles: 43814231 cycles
+Energy: 569517 uJ, CPU cycles: 43648327 cycles
+Energy: 558470 uJ, CPU cycles: 43025778 cycles
+Energy: 584960 uJ, CPU cycles: 43367276 cycles
+Energy: 584105 uJ, CPU cycles: 43835444 cycles
+Energy: 590269 uJ, CPU cycles: 44239436 cycles
+Energy: 572020 uJ, CPU cycles: 43692111 cycles
+Energy: 598265 uJ, CPU cycles: 44376666 cycles
+Energy: 587401 uJ, CPU cycles: 43114079 cycles
+Energy: 579589 uJ, CPU cycles: 44213489 cycles
+Energy: 580931 uJ, CPU cycles: 43823452 cycles
+Energy: 580565 uJ, CPU cycles: 44013706 cycles
+Energy: 596495 uJ, CPU cycles: 43955829 cycles
+Energy: 573973 uJ, CPU cycles: 44347950 cycles
+Energy: 526366 uJ, CPU cycles: 43607071 cycles
+Energy: 576293 uJ, CPU cycles: 43810491 cycles
+📊 TLS Sample [3101]: 4423 bytes
+Energy: 560546 uJ, CPU cycles: 43445204 cycles
+Energy: 573119 uJ, CPU cycles: 43854651 cycles
+Energy: 595397 uJ, CPU cycles: 43228015 cycles
+Energy: 580870 uJ, CPU cycles: 43906350 cycles
+Energy: 577879 uJ, CPU cycles: 44021366 cycles
+Energy: 594176 uJ, CPU cycles: 43107007 cycles
+Energy: 592284 uJ, CPU cycles: 44452844 cycles
+Energy: 580320 uJ, CPU cycles: 44318132 cycles
+Energy: 607176 uJ, CPU cycles: 44488643 cycles
+Energy: 612669 uJ, CPU cycles: 45260016 cycles
+Energy: 528502 uJ, CPU cycles: 43273968 cycles
+Energy: 580993 uJ, CPU cycles: 44772804 cycles
+Energy: 568175 uJ, CPU cycles: 44209128 cycles
+Energy: 579588 uJ, CPU cycles: 42916728 cycles
+Energy: 584776 uJ, CPU cycles: 44184012 cycles
+Energy: 579711 uJ, CPU cycles: 43895465 cycles
+Energy: 602049 uJ, CPU cycles: 43968887 cycles
+Energy: 573424 uJ, CPU cycles: 44042601 cycles
+Energy: 585875 uJ, CPU cycles: 43526478 cycles
+Energy: 586119 uJ, CPU cycles: 43815197 cycles
+Energy: 584777 uJ, CPU cycles: 44243267 cycles
+Energy: 536070 uJ, CPU cycles: 43781276 cycles
+Energy: 578917 uJ, CPU cycles: 45225530 cycles
+Energy: 581724 uJ, CPU cycles: 43500803 cycles
+Energy: 572020 uJ, CPU cycles: 44394087 cycles
+Energy: 578917 uJ, CPU cycles: 42985745 cycles
+Energy: 572386 uJ, CPU cycles: 43608586 cycles
+Energy: 583251 uJ, CPU cycles: 43596729 cycles
+Energy: 583312 uJ, CPU cycles: 43822041 cycles
+Energy: 579588 uJ, CPU cycles: 43961200 cycles
+Energy: 591063 uJ, CPU cycles: 43694242 cycles
+Energy: 583555 uJ, CPU cycles: 43260495 cycles
+Energy: 598509 uJ, CPU cycles: 44233146 cycles
+Energy: 612059 uJ, CPU cycles: 45569916 cycles
+Energy: 584532 uJ, CPU cycles: 45236277 cycles
+Energy: 581603 uJ, CPU cycles: 44417114 cycles
+Energy: 573729 uJ, CPU cycles: 43819284 cycles
+Energy: 548644 uJ, CPU cycles: 43274788 cycles
+Energy: 585326 uJ, CPU cycles: 43430509 cycles
+Energy: 589354 uJ, CPU cycles: 44042312 cycles
+Energy: 568541 uJ, CPU cycles: 43570090 cycles
+Energy: 583616 uJ, CPU cycles: 43647028 cycles
+Energy: 576292 uJ, CPU cycles: 43784986 cycles
+Energy: 573790 uJ, CPU cycles: 43750173 cycles
+Energy: 549254 uJ, CPU cycles: 43839165 cycles
+Energy: 552550 uJ, CPU cycles: 43009535 cycles
+Energy: 588316 uJ, CPU cycles: 43733573 cycles
+Energy: 579100 uJ, CPU cycles: 43804388 cycles
+Energy: 554197 uJ, CPU cycles: 43610206 cycles
+Energy: 539977 uJ, CPU cycles: 43813383 cycles
+📊 TLS Sample [3151]: 4423 bytes
+Energy: 542357 uJ, CPU cycles: 42337612 cycles
+Energy: 581725 uJ, CPU cycles: 42699241 cycles
+Energy: 584288 uJ, CPU cycles: 44409784 cycles
+Energy: 579039 uJ, CPU cycles: 43725542 cycles
+Energy: 590147 uJ, CPU cycles: 45752292 cycles
+Energy: 574156 uJ, CPU cycles: 42795634 cycles
+Energy: 536193 uJ, CPU cycles: 44472160 cycles
+Energy: 528319 uJ, CPU cycles: 44076752 cycles
+Energy: 597960 uJ, CPU cycles: 44629998 cycles
+Energy: 583372 uJ, CPU cycles: 42631990 cycles
+Energy: 581358 uJ, CPU cycles: 43790977 cycles
+Energy: 576841 uJ, CPU cycles: 43914780 cycles
+Energy: 575377 uJ, CPU cycles: 43968856 cycles
+Energy: 573729 uJ, CPU cycles: 43742600 cycles
+Energy: 581603 uJ, CPU cycles: 43166849 cycles
+Energy: 551207 uJ, CPU cycles: 43527670 cycles
+Energy: 572508 uJ, CPU cycles: 43846414 cycles
+Energy: 578917 uJ, CPU cycles: 43836738 cycles
+Energy: 584654 uJ, CPU cycles: 43624384 cycles
+Energy: 576049 uJ, CPU cycles: 42281790 cycles
+Energy: 586974 uJ, CPU cycles: 43976959 cycles
+Energy: 577147 uJ, CPU cycles: 43512061 cycles
+Energy: 578123 uJ, CPU cycles: 44130679 cycles
+Energy: 593200 uJ, CPU cycles: 43492441 cycles
+Energy: 536803 uJ, CPU cycles: 43017452 cycles
+Energy: 540160 uJ, CPU cycles: 43496946 cycles
+Energy: 573973 uJ, CPU cycles: 43327639 cycles
+Energy: 567625 uJ, CPU cycles: 44016738 cycles
+Energy: 581846 uJ, CPU cycles: 43516629 cycles
+Energy: 589782 uJ, CPU cycles: 42845563 cycles
+Energy: 573302 uJ, CPU cycles: 43583569 cycles
+Energy: 585814 uJ, CPU cycles: 43687652 cycles
+Energy: 568541 uJ, CPU cycles: 43821286 cycles
+Energy: 578490 uJ, CPU cycles: 43073164 cycles
+Energy: 543944 uJ, CPU cycles: 42767136 cycles
+Energy: 592406 uJ, CPU cycles: 44795678 cycles
+Energy: 582946 uJ, CPU cycles: 43886725 cycles
+Energy: 590026 uJ, CPU cycles: 43883680 cycles
+Energy: 592955 uJ, CPU cycles: 43818069 cycles
+Energy: 582274 uJ, CPU cycles: 44104772 cycles
+Energy: 585020 uJ, CPU cycles: 43969528 cycles
+Energy: 586424 uJ, CPU cycles: 42953066 cycles
+Energy: 545774 uJ, CPU cycles: 43482427 cycles
+Energy: 592650 uJ, CPU cycles: 44082537 cycles
+Energy: 583799 uJ, CPU cycles: 44112922 cycles
+Energy: 580871 uJ, CPU cycles: 43610524 cycles
+Energy: 574157 uJ, CPU cycles: 44068578 cycles
+Energy: 580809 uJ, CPU cycles: 43863229 cycles
+Energy: 578002 uJ, CPU cycles: 43662698 cycles
+Energy: 593627 uJ, CPU cycles: 43621627 cycles
+📊 TLS Sample [3201]: 4423 bytes
+Energy: 571959 uJ, CPU cycles: 43833376 cycles
+Energy: 593322 uJ, CPU cycles: 43753732 cycles
+Energy: 586729 uJ, CPU cycles: 43577325 cycles
+Energy: 593627 uJ, CPU cycles: 44070129 cycles
+Energy: 599791 uJ, CPU cycles: 43533999 cycles
+Energy: 585875 uJ, CPU cycles: 43256634 cycles
+Energy: 558287 uJ, CPU cycles: 43321717 cycles
+Energy: 590758 uJ, CPU cycles: 44160968 cycles
+Energy: 581908 uJ, CPU cycles: 43693203 cycles
+Energy: 593199 uJ, CPU cycles: 43790407 cycles
+Energy: 576842 uJ, CPU cycles: 43752064 cycles
+Energy: 572325 uJ, CPU cycles: 43743391 cycles
+Energy: 577330 uJ, CPU cycles: 43724958 cycles
+Energy: 577269 uJ, CPU cycles: 43644684 cycles
+Energy: 581053 uJ, CPU cycles: 44058429 cycles
+Energy: 577453 uJ, CPU cycles: 43459260 cycles
+Energy: 593382 uJ, CPU cycles: 44436230 cycles
+Energy: 592650 uJ, CPU cycles: 43261788 cycles
+Energy: 575804 uJ, CPU cycles: 43669664 cycles
+Energy: 575561 uJ, CPU cycles: 44362432 cycles
+Energy: 588073 uJ, CPU cycles: 43555350 cycles
+Energy: 593444 uJ, CPU cycles: 43012208 cycles
+Energy: 592039 uJ, CPU cycles: 43709977 cycles
+Energy: 567625 uJ, CPU cycles: 43696327 cycles
+Energy: 575743 uJ, CPU cycles: 42519582 cycles
+Energy: 545226 uJ, CPU cycles: 43268691 cycles
+Energy: 604064 uJ, CPU cycles: 44517469 cycles
+Energy: 655638 uJ, CPU cycles: 45690872 cycles
+Energy: 585630 uJ, CPU cycles: 44587775 cycles
+Energy: 593138 uJ, CPU cycles: 43937175 cycles
+Energy: 573546 uJ, CPU cycles: 44115777 cycles
+Energy: 594664 uJ, CPU cycles: 44041031 cycles
+Energy: 594115 uJ, CPU cycles: 43553661 cycles
+Energy: 578672 uJ, CPU cycles: 43998653 cycles
+Energy: 583556 uJ, CPU cycles: 44378322 cycles
+Energy: 546202 uJ, CPU cycles: 43471807 cycles
+Energy: 594664 uJ, CPU cycles: 43993822 cycles
+Energy: 573240 uJ, CPU cycles: 43706748 cycles
+Energy: 576903 uJ, CPU cycles: 44017049 cycles
+Energy: 579406 uJ, CPU cycles: 43742578 cycles
+Energy: 572020 uJ, CPU cycles: 44303836 cycles
+Energy: 584166 uJ, CPU cycles: 42776422 cycles
+Energy: 590880 uJ, CPU cycles: 44313319 cycles
+Energy: 571654 uJ, CPU cycles: 44083843 cycles
+Energy: 579893 uJ, CPU cycles: 43919744 cycles
+Energy: 590025 uJ, CPU cycles: 43406839 cycles
+Energy: 590025 uJ, CPU cycles: 43784765 cycles
+Energy: 575071 uJ, CPU cycles: 43942146 cycles
+Energy: 587218 uJ, CPU cycles: 45029445 cycles
+Energy: 601988 uJ, CPU cycles: 43567791 cycles
+📊 TLS Sample [3251]: 4423 bytes
+Energy: 605040 uJ, CPU cycles: 44048922 cycles
+Energy: 602843 uJ, CPU cycles: 43983303 cycles
+Energy: 581969 uJ, CPU cycles: 44047017 cycles
+Energy: 578673 uJ, CPU cycles: 43967470 cycles
+Energy: 584838 uJ, CPU cycles: 43623716 cycles
+Energy: 550597 uJ, CPU cycles: 43276318 cycles
+Energy: 556029 uJ, CPU cycles: 43533397 cycles
+Energy: 582518 uJ, CPU cycles: 44286543 cycles
+Energy: 589903 uJ, CPU cycles: 43693785 cycles
+Energy: 582457 uJ, CPU cycles: 43639178 cycles
+Energy: 588621 uJ, CPU cycles: 43609391 cycles
+Energy: 575316 uJ, CPU cycles: 44233470 cycles
+Energy: 576780 uJ, CPU cycles: 43774153 cycles
+Energy: 598936 uJ, CPU cycles: 43543681 cycles
+Energy: 582274 uJ, CPU cycles: 44341020 cycles
+Energy: 578184 uJ, CPU cycles: 42958510 cycles
+Energy: 576964 uJ, CPU cycles: 43708844 cycles
+Energy: 585814 uJ, CPU cycles: 43706297 cycles
+Energy: 577086 uJ, CPU cycles: 43998737 cycles
+Energy: 582091 uJ, CPU cycles: 44377558 cycles
+Energy: 585631 uJ, CPU cycles: 44224412 cycles
+Energy: 579711 uJ, CPU cycles: 43798336 cycles
+Energy: 595823 uJ, CPU cycles: 43491959 cycles
+Energy: 595701 uJ, CPU cycles: 43952106 cycles
+Energy: 577697 uJ, CPU cycles: 43469976 cycles
+Energy: 573607 uJ, CPU cycles: 43750353 cycles
+Energy: 579466 uJ, CPU cycles: 43776923 cycles
+Energy: 597716 uJ, CPU cycles: 43800280 cycles
+Energy: 577147 uJ, CPU cycles: 43119228 cycles
+Energy: 577879 uJ, CPU cycles: 44034544 cycles
+Energy: 598021 uJ, CPU cycles: 44205485 cycles
+Energy: 641417 uJ, CPU cycles: 45993711 cycles
+Energy: 682737 uJ, CPU cycles: 46019771 cycles
+Energy: 634642 uJ, CPU cycles: 44841599 cycles
+Energy: 613829 uJ, CPU cycles: 45248103 cycles
+Energy: 624083 uJ, CPU cycles: 45264886 cycles
+Energy: 630247 uJ, CPU cycles: 45787941 cycles
+Energy: 624083 uJ, CPU cycles: 45210471 cycles
+Energy: 628660 uJ, CPU cycles: 45387392 cycles
+Energy: 611510 uJ, CPU cycles: 45507124 cycles
+Energy: 617735 uJ, CPU cycles: 45674418 cycles
+Energy: 838193 uJ, CPU cycles: 51897015 cycles
+Energy: 631529 uJ, CPU cycles: 45776980 cycles
+Energy: 583128 uJ, CPU cycles: 44424413 cycles
+Energy: 590026 uJ, CPU cycles: 43204763 cycles
+Energy: 591307 uJ, CPU cycles: 44139238 cycles
+Energy: 581359 uJ, CPU cycles: 44050772 cycles
+Energy: 581237 uJ, CPU cycles: 44260568 cycles
+Energy: 585448 uJ, CPU cycles: 43207611 cycles
+Energy: 590575 uJ, CPU cycles: 43824229 cycles
+📊 TLS Sample [3301]: 4423 bytes
+Energy: 582091 uJ, CPU cycles: 43682217 cycles
+Energy: 578306 uJ, CPU cycles: 44419320 cycles
+Energy: 536559 uJ, CPU cycles: 43720999 cycles
+Energy: 577757 uJ, CPU cycles: 43982077 cycles
+Energy: 590574 uJ, CPU cycles: 43863461 cycles
+Energy: 577086 uJ, CPU cycles: 43881777 cycles
+Energy: 578734 uJ, CPU cycles: 44007367 cycles
+Energy: 588133 uJ, CPU cycles: 43734025 cycles
+Energy: 576170 uJ, CPU cycles: 43798207 cycles
+Energy: 582518 uJ, CPU cycles: 43861897 cycles
+Energy: 580565 uJ, CPU cycles: 44510621 cycles
+Energy: 589293 uJ, CPU cycles: 43348817 cycles
+Energy: 589964 uJ, CPU cycles: 43732296 cycles
+Energy: 549070 uJ, CPU cycles: 43443483 cycles
+Energy: 577025 uJ, CPU cycles: 43757708 cycles
+Energy: 581053 uJ, CPU cycles: 44114955 cycles
+Energy: 578490 uJ, CPU cycles: 43802485 cycles
+Energy: 593199 uJ, CPU cycles: 43440069 cycles
+Energy: 579101 uJ, CPU cycles: 43088519 cycles
+Energy: 583616 uJ, CPU cycles: 43959367 cycles
+Energy: 578917 uJ, CPU cycles: 43912027 cycles
+Energy: 682616 uJ, CPU cycles: 51845023 cycles
+Energy: 543944 uJ, CPU cycles: 43615609 cycles
+Energy: 579283 uJ, CPU cycles: 43536222 cycles
+Energy: 566648 uJ, CPU cycles: 44004551 cycles
+Energy: 581298 uJ, CPU cycles: 43816540 cycles
+Energy: 583861 uJ, CPU cycles: 43444454 cycles
+Energy: 584960 uJ, CPU cycles: 43765044 cycles
+Energy: 585753 uJ, CPU cycles: 43476090 cycles
+Energy: 586607 uJ, CPU cycles: 43805787 cycles
+Energy: 578123 uJ, CPU cycles: 43928841 cycles
+Energy: 578673 uJ, CPU cycles: 43087227 cycles
+Energy: 579222 uJ, CPU cycles: 43880370 cycles
+Energy: 581968 uJ, CPU cycles: 44253729 cycles
+Energy: 598265 uJ, CPU cycles: 43973248 cycles
+Energy: 610899 uJ, CPU cycles: 44519020 cycles
+Energy: 589965 uJ, CPU cycles: 43851953 cycles
+Energy: 627440 uJ, CPU cycles: 44343559 cycles
+Energy: 582946 uJ, CPU cycles: 44118716 cycles
+Energy: 587828 uJ, CPU cycles: 44241451 cycles
+Energy: 573790 uJ, CPU cycles: 44104929 cycles
+Energy: 575560 uJ, CPU cycles: 44364729 cycles
+Energy: 608580 uJ, CPU cycles: 45346278 cycles
+Energy: 606383 uJ, CPU cycles: 45115435 cycles
+Energy: 598693 uJ, CPU cycles: 45628707 cycles
+Energy: 618712 uJ, CPU cycles: 43958982 cycles
+Energy: 569518 uJ, CPU cycles: 43980039 cycles
+Energy: 578185 uJ, CPU cycles: 44481832 cycles
+Energy: 594664 uJ, CPU cycles: 43778576 cycles
+Energy: 595580 uJ, CPU cycles: 44367682 cycles
+📊 TLS Sample [3351]: 4423 bytes
+Energy: 571288 uJ, CPU cycles: 43979200 cycles
+Energy: 552123 uJ, CPU cycles: 43229005 cycles
+Energy: 592284 uJ, CPU cycles: 43138481 cycles
+Energy: 593321 uJ, CPU cycles: 42832097 cycles
+Energy: 577086 uJ, CPU cycles: 43349638 cycles
+Energy: 573424 uJ, CPU cycles: 42902300 cycles
+Energy: 545470 uJ, CPU cycles: 43809550 cycles
+Energy: 542723 uJ, CPU cycles: 43735623 cycles
+Energy: 525450 uJ, CPU cycles: 43702077 cycles
+Energy: 585692 uJ, CPU cycles: 43930813 cycles
+Energy: 528502 uJ, CPU cycles: 43513459 cycles
+Energy: 570983 uJ, CPU cycles: 43637447 cycles
+Energy: 542845 uJ, CPU cycles: 43718015 cycles
+Energy: 572081 uJ, CPU cycles: 42736414 cycles
+Energy: 601499 uJ, CPU cycles: 42865742 cycles
+Energy: 578245 uJ, CPU cycles: 44051490 cycles
+Energy: 628233 uJ, CPU cycles: 44289376 cycles
+Energy: 634886 uJ, CPU cycles: 44961853 cycles
+Energy: 628539 uJ, CPU cycles: 46420019 cycles
+Energy: 544738 uJ, CPU cycles: 43775771 cycles
+Energy: 583433 uJ, CPU cycles: 44411815 cycles
+Energy: 578185 uJ, CPU cycles: 43633822 cycles
+Energy: 577024 uJ, CPU cycles: 44188961 cycles
+Energy: 573058 uJ, CPU cycles: 44949940 cycles
+Energy: 548705 uJ, CPU cycles: 44193975 cycles
+Energy: 530089 uJ, CPU cycles: 43177220 cycles
+Energy: 582457 uJ, CPU cycles: 43330831 cycles
+Energy: 587767 uJ, CPU cycles: 43587340 cycles
+Energy: 531493 uJ, CPU cycles: 43720182 cycles
+Energy: 596984 uJ, CPU cycles: 42737134 cycles
+Energy: 577391 uJ, CPU cycles: 43509973 cycles
+Energy: 583738 uJ, CPU cycles: 43610927 cycles
+Energy: 580565 uJ, CPU cycles: 43772508 cycles
+Energy: 591429 uJ, CPU cycles: 43949739 cycles
+Energy: 582091 uJ, CPU cycles: 44240039 cycles
+Energy: 591857 uJ, CPU cycles: 44123386 cycles
+Energy: 601744 uJ, CPU cycles: 42899717 cycles
+Energy: 581358 uJ, CPU cycles: 44010945 cycles
+Energy: 573546 uJ, CPU cycles: 43943147 cycles
+Energy: 611265 uJ, CPU cycles: 43958381 cycles
+Energy: 547789 uJ, CPU cycles: 43866412 cycles
+Energy: 543822 uJ, CPU cycles: 43714990 cycles
+Energy: 542174 uJ, CPU cycles: 43580380 cycles
+Energy: 584594 uJ, CPU cycles: 44232289 cycles
+Energy: 575805 uJ, CPU cycles: 44189762 cycles
+Energy: 590697 uJ, CPU cycles: 44047142 cycles
+Energy: 574583 uJ, CPU cycles: 43638155 cycles
+Energy: 544127 uJ, CPU cycles: 42724047 cycles
+Energy: 580442 uJ, CPU cycles: 43964891 cycles
+Energy: 580504 uJ, CPU cycles: 43842812 cycles
+📊 TLS Sample [3401]: 4423 bytes
+Energy: 581542 uJ, CPU cycles: 43440346 cycles
+Energy: 576292 uJ, CPU cycles: 42843965 cycles
+Energy: 586302 uJ, CPU cycles: 45910527 cycles
+Energy: 541991 uJ, CPU cycles: 44037368 cycles
+Energy: 577574 uJ, CPU cycles: 45633645 cycles
+Energy: 568846 uJ, CPU cycles: 43778948 cycles
+Energy: 578978 uJ, CPU cycles: 42867589 cycles
+Energy: 577086 uJ, CPU cycles: 43783362 cycles
+Energy: 577147 uJ, CPU cycles: 43598432 cycles
+Energy: 577208 uJ, CPU cycles: 43587307 cycles
+Energy: 591734 uJ, CPU cycles: 43921132 cycles
+Energy: 577879 uJ, CPU cycles: 44011048 cycles
+Energy: 587462 uJ, CPU cycles: 43726169 cycles
+Energy: 581907 uJ, CPU cycles: 43636417 cycles
+Energy: 577330 uJ, CPU cycles: 43871071 cycles
+Energy: 585631 uJ, CPU cycles: 43633625 cycles
+Energy: 591124 uJ, CPU cycles: 43886584 cycles
+Energy: 584105 uJ, CPU cycles: 43619898 cycles
+Energy: 573119 uJ, CPU cycles: 43537274 cycles
+Energy: 582579 uJ, CPU cycles: 43800589 cycles
+Energy: 587157 uJ, CPU cycles: 43890043 cycles
+Energy: 583189 uJ, CPU cycles: 43055331 cycles
+Energy: 629820 uJ, CPU cycles: 44674267 cycles
+Energy: 536192 uJ, CPU cycles: 43694222 cycles
+Energy: 551634 uJ, CPU cycles: 43327615 cycles
+Energy: 574095 uJ, CPU cycles: 43770934 cycles
+Energy: 598143 uJ, CPU cycles: 43494360 cycles
+Energy: 583190 uJ, CPU cycles: 44274148 cycles
+Energy: 664488 uJ, CPU cycles: 49046057 cycles
+Energy: 661253 uJ, CPU cycles: 46316998 cycles
+Energy: 584654 uJ, CPU cycles: 49842425 cycles
+Energy: 632383 uJ, CPU cycles: 47837595 cycles
+Energy: 615660 uJ, CPU cycles: 47181356 cycles
+
+=== FINAL RESULTS (POST-WARMUP CONNECTIONS ONLY) ===
+Algorithm Verified: KEM=x25519 + SIG=rsa ✅
+Warm-up connections excluded: 15
+Measured connections: 3433
+Total connections: 3448
+
+3433 connections in 60s; 57.21 connections/user sec, bytes read 12066930
+3433 connections in 60 real seconds, 3514 bytes read per connection
+Energy: 1985553870 uJ total, 578372 uJ per connection
+TLS Handshake: 15184159 bytes total, 4423 bytes per connection
+TLS Network Bytes: 15184159 bytes total, 4423 bytes per connection (includes retransmissions)
+RDTSC-CPU-CYCLES: 150627120237 total, 43876236 per connection (≈12904.516μs)
+Memory Usage: 3016 KB total for process
+Performance Summary: 3433 connections, 57.21 conn/sec, 578372 uJ/conn, 43876236 cycles/conn

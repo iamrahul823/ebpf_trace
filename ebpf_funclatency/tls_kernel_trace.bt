@@ -1,0 +1,208 @@
+#!/usr/bin/env bpftrace
+/*
+ * TLS Kernel Function Tracer - SIMPLIFIED
+ * ========================================
+ * 
+ * Traces key kernel functions for TLS/network latency analysis:
+ * - TCP functions (sendmsg, recvmsg - where blocking happens)
+ * - NETEM functions (enqueue, dequeue - traffic control delay)
+ * - TCP connection lifecycle
+ * 
+ * Usage: sudo bpftrace tls_kernel_trace.bt
+ * Stop: Ctrl+C to see results
+ */
+
+BEGIN
+{
+    printf("=============================================================\n");
+    printf(" TLS KERNEL FUNCTION TRACER\n");
+    printf("=============================================================\n");
+    printf("Tracing: tcp_sendmsg, tcp_recvmsg, netem_*, tcp_connect\n");
+    printf("Press Ctrl+C to stop and see results\n\n");
+    @start_time = nsecs;
+}
+
+/* ============================================================
+ * TCP LAYER - Core Functions (where time is spent!)
+ * ============================================================ */
+
+// tcp_sendmsg - sending TLS data
+kprobe:tcp_sendmsg { @tcp_send_start[tid] = nsecs; }
+kretprobe:tcp_sendmsg /@tcp_send_start[tid]/ {
+    $lat = nsecs - @tcp_send_start[tid];
+    @tcp_sendmsg_ns = hist($lat);
+    @tcp_sendmsg_total += $lat;
+    @tcp_sendmsg_count++;
+    delete(@tcp_send_start[tid]);
+}
+
+// tcp_recvmsg - receiving TLS data (BLOCKING HERE - main delay source!)
+kprobe:tcp_recvmsg { @tcp_recv_start[tid] = nsecs; }
+kretprobe:tcp_recvmsg /@tcp_recv_start[tid]/ {
+    $lat = nsecs - @tcp_recv_start[tid];
+    @tcp_recvmsg_ns = hist($lat);
+    @tcp_recvmsg_total += $lat;
+    @tcp_recvmsg_count++;
+    delete(@tcp_recv_start[tid]);
+}
+
+// tcp_v4_rcv - packet received from network
+kprobe:tcp_v4_rcv { @tcp_v4_rcv_count++; }
+
+// TCP connection lifecycle
+kprobe:tcp_v4_connect { @tcp_connect_count++; }
+kprobe:tcp_close { @tcp_close_count++; }
+kprobe:tcp_send_ack { @tcp_send_ack_count++; }
+
+/* ============================================================
+ * NETEM FUNCTIONS - Traffic Control Delay (KEY!)
+ * ============================================================ */
+
+// netem_enqueue - packet enters netem queue
+kprobe:netem_enqueue { @netem_enq_start[tid] = nsecs; }
+kretprobe:netem_enqueue /@netem_enq_start[tid]/ {
+    $lat = nsecs - @netem_enq_start[tid];
+    @netem_enqueue_ns = hist($lat);
+    @netem_enqueue_total += $lat;
+    @netem_enqueue_count++;
+    delete(@netem_enq_start[tid]);
+}
+
+// netem_dequeue - packet leaves netem queue (after delay)
+kprobe:netem_dequeue { @netem_deq_start[tid] = nsecs; }
+kretprobe:netem_dequeue /@netem_deq_start[tid]/ {
+    $lat = nsecs - @netem_deq_start[tid];
+    @netem_dequeue_ns = hist($lat);
+    @netem_dequeue_total += $lat;
+    @netem_dequeue_count++;
+    delete(@netem_deq_start[tid]);
+}
+
+/* ============================================================
+ * QDISC - Traffic Control Scheduler
+ * ============================================================ */
+
+kprobe:__qdisc_run { @qdisc_start[tid] = nsecs; }
+kretprobe:__qdisc_run /@qdisc_start[tid]/ {
+    $lat = nsecs - @qdisc_start[tid];
+    @qdisc_run_total += $lat;
+    @qdisc_run_count++;
+    delete(@qdisc_start[tid]);
+}
+
+/* ============================================================
+ * IP LAYER - Basic counts
+ * ============================================================ */
+
+kprobe:ip_output { @ip_output_count++; }
+kprobe:ip_rcv { @ip_rcv_count++; }
+
+/* ============================================================
+ * NETWORK DEVICE - Basic counts
+ * ============================================================ */
+
+kprobe:__dev_queue_xmit { @dev_xmit_count++; }
+kprobe:napi_gro_receive { @napi_rcv_count++; }
+
+/* ============================================================
+ * SCHEDULING - Shows process blocking/waiting
+ * ============================================================ */
+
+kprobe:schedule { @schedule_count++; }
+kprobe:schedule_timeout { @schedule_timeout_count++; }
+
+/* ============================================================
+ * OUTPUT RESULTS
+ * ============================================================ */
+
+END
+{
+    $duration_ns = nsecs - @start_time;
+    $duration_sec = $duration_ns / 1000000000;
+    
+    printf("\n");
+    printf("=============================================================\n");
+    printf(" TLS KERNEL FUNCTION TRACE RESULTS\n");
+    printf(" Duration: %lld seconds\n", $duration_sec);
+    printf("=============================================================\n");
+    
+    /* TCP Functions - KEY for understanding TLS timing */
+    printf("\n┌─────────────────────────────────────────────────────────────┐\n");
+    printf("│ TCP LAYER (where TLS handshake time is spent)               │\n");
+    printf("├─────────────────────────────────────────────────────────────┤\n");
+    
+    printf("\n★ tcp_sendmsg (TLS send data):\n");
+    print(@tcp_sendmsg_ns);
+    printf("  Count: %lld, Total: %lld ns\n", @tcp_sendmsg_count, @tcp_sendmsg_total);
+    
+    printf("\n★ tcp_recvmsg (TLS receive data - BLOCKING!):\n");
+    print(@tcp_recvmsg_ns);
+    printf("  Count: %lld, Total: %lld ns\n", @tcp_recvmsg_count, @tcp_recvmsg_total);
+    
+    printf("\n  tcp_v4_rcv:        %10lld packets received\n", @tcp_v4_rcv_count);
+    printf("  tcp_connect:       %10lld connections initiated\n", @tcp_connect_count);
+    printf("  tcp_close:         %10lld connections closed\n", @tcp_close_count);
+    printf("  tcp_send_ack:      %10lld ACKs sent\n", @tcp_send_ack_count);
+    printf("└─────────────────────────────────────────────────────────────┘\n");
+    
+    /* NETEM Functions - KEY for delay analysis */
+    printf("\n┌─────────────────────────────────────────────────────────────┐\n");
+    printf("│ NETEM LAYER (Traffic Control Delay - only if delay > 0)     │\n");
+    printf("├─────────────────────────────────────────────────────────────┤\n");
+    
+    printf("\n★ netem_enqueue (packet enters delay queue):\n");
+    print(@netem_enqueue_ns);
+    printf("  Count: %lld, Total: %lld ns\n", @netem_enqueue_count, @netem_enqueue_total);
+    
+    printf("\n★ netem_dequeue (packet leaves after delay):\n");
+    print(@netem_dequeue_ns);
+    printf("  Count: %lld, Total: %lld ns\n", @netem_dequeue_count, @netem_dequeue_total);
+    printf("└─────────────────────────────────────────────────────────────┘\n");
+    
+    /* Qdisc */
+    printf("\n┌─────────────────────────────────────────────────────────────┐\n");
+    printf("│ QDISC LAYER (Traffic Scheduler)                             │\n");
+    printf("├─────────────────────────────────────────────────────────────┤\n");
+    printf("  qdisc_run:         %10lld calls, Total: %lld ns\n", @qdisc_run_count, @qdisc_run_total);
+    printf("└─────────────────────────────────────────────────────────────┘\n");
+    
+    /* Network counters */
+    printf("\n┌─────────────────────────────────────────────────────────────┐\n");
+    printf("│ IP/NETWORK LAYER (packet counts)                            │\n");
+    printf("├─────────────────────────────────────────────────────────────┤\n");
+    printf("  ip_output:         %10lld packets sent\n", @ip_output_count);
+    printf("  ip_rcv:            %10lld packets received\n", @ip_rcv_count);
+    printf("  dev_queue_xmit:    %10lld device transmits\n", @dev_xmit_count);
+    printf("  napi_gro_receive:  %10lld device receives\n", @napi_rcv_count);
+    printf("└─────────────────────────────────────────────────────────────┘\n");
+    
+    /* Scheduling */
+    printf("\n┌─────────────────────────────────────────────────────────────┐\n");
+    printf("│ SCHEDULING (process blocking/waiting)                       │\n");
+    printf("├─────────────────────────────────────────────────────────────┤\n");
+    printf("  schedule:          %10lld context switches\n", @schedule_count);
+    printf("  schedule_timeout:  %10lld timeouts (waiting)\n", @schedule_timeout_count);
+    printf("└─────────────────────────────────────────────────────────────┘\n");
+    
+    /* Machine-readable output for parsing */
+    printf("\n=== MACHINE READABLE OUTPUT ===\n");
+    printf("tcp_sendmsg_count: %lld\n", @tcp_sendmsg_count);
+    printf("tcp_sendmsg_total_ns: %lld\n", @tcp_sendmsg_total);
+    printf("tcp_recvmsg_count: %lld\n", @tcp_recvmsg_count);
+    printf("tcp_recvmsg_total_ns: %lld\n", @tcp_recvmsg_total);
+    printf("netem_enqueue_count: %lld\n", @netem_enqueue_count);
+    printf("netem_enqueue_total_ns: %lld\n", @netem_enqueue_total);
+    printf("netem_dequeue_count: %lld\n", @netem_dequeue_count);
+    printf("netem_dequeue_total_ns: %lld\n", @netem_dequeue_total);
+    printf("qdisc_run_count: %lld\n", @qdisc_run_count);
+    printf("qdisc_run_total_ns: %lld\n", @qdisc_run_total);
+    printf("tcp_connect_count: %lld\n", @tcp_connect_count);
+    printf("tcp_close_count: %lld\n", @tcp_close_count);
+    printf("duration_seconds: %lld\n", $duration_sec);
+    
+    // Cleanup
+    clear(@tcp_send_start); clear(@tcp_recv_start);
+    clear(@netem_enq_start); clear(@netem_deq_start);
+    clear(@qdisc_start);
+    clear(@start_time);
+}

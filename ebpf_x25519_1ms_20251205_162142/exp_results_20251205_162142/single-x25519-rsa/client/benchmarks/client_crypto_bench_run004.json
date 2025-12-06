@@ -1,0 +1,26 @@
+[
+  {
+    "algorithm": "x25519",
+    "operation": "EVP_PKEY_generate",
+    "role": "client",
+    "count": 2326,
+    "timing_us": 236.83361994840928,
+    "cpu_cycles": 809388.5193465176,
+    "energy_uj": 9511.51203783319,
+    "memory_usage_kb": 8724.381771281169,
+    "avg_pk_size_bytes": 44.0,
+    "avg_ct_size_bytes": 0.0
+  },
+  {
+    "algorithm": "x25519",
+    "operation": "EVP_PKEY_derive",
+    "role": "client",
+    "count": 4652,
+    "timing_us": 177.8725279449699,
+    "cpu_cycles": 607858.3069647463,
+    "energy_uj": 7155.946689595873,
+    "memory_usage_kb": 8753.344797936372,
+    "avg_pk_size_bytes": 44.0,
+    "avg_ct_size_bytes": 32.0
+  }
+]

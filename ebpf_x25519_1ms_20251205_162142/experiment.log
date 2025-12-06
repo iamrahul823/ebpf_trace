@@ -1,0 +1,520 @@
+INFO:root:Starting single combination experiment: KEM=x25519, SIG=rsa, runs=5
+INFO:root:Note: Each run includes automatic 15-connection warmup phase (excluded from statistics)
+INFO:root:Running experiment 1/5: KEM=x25519, SIG=rsa
+First run - performing full cleanup...
+First run detected - rebuilding Docker images to ensure latest scripts...
+The EXPERIMENT variable is not set. Defaulting to a blank string.
+The DEVIATION_ANALYSIS variable is not set. Defaulting to a blank string.
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 5.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:bullseye
+#2 DONE 1.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [ 1/29] FROM docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6
+#4 resolve docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 371B done
+#5 DONE 0.0s
+
+#6 [28/29] COPY parse_openssl_benchmarks.py /opt/
+#6 CACHED
+
+#7 [ 3/29] RUN mkdir -p /opt/openssl /opt/openssl-src /opt/liboqs/install /opt
+#7 CACHED
+
+#8 [16/29] RUN git clone https://github.com/open-quantum-safe/oqs-provider /opt/oqs-provider &&     mkdir -p /opt/oqs-provider/build
+#8 CACHED
+
+#9 [19/29] RUN echo "openssl_conf = openssl_init" > /opt/openssl/ssl/openssl-oqs.cnf &&     echo "" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "[openssl_init]" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "providers = provider_sect" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "[provider_sect]" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "default = default_sect" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "oqsprovider = oqs_sect" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "[default_sect]" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "activate = 1" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "[oqs_sect]" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "module = /opt/openssl/lib/ossl-modules/oqsprovider.so" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "activate = 1" >> /opt/openssl/ssl/openssl-oqs.cnf
+#9 CACHED
+
+#10 [23/29] COPY measurement-openssl-client.sh /opt/
+#10 CACHED
+
+#11 [27/29] COPY setup_cpu_performance.sh /opt/
+#11 CACHED
+
+#12 [10/29] WORKDIR /opt/openssl-src
+#12 CACHED
+
+#13 [13/29] RUN git apply /tmp/fix-benchmark-stderr.patch
+#13 CACHED
+
+#14 [26/29] COPY measurement-wrapper-server.sh /opt/
+#14 CACHED
+
+#15 [ 2/29] RUN apt-get update && apt-get upgrade -y &&     apt-get install -y build-essential cmake ninja-build git curl     libtool automake autoconf iproute2 tcpdump wget libssl-dev
+#15 CACHED
+
+#16 [ 7/29] RUN git checkout 94b421ebb82405c843dba4e9aa521a56ee5a333d
+#16 CACHED
+
+#17 [22/29] WORKDIR /opt
+#17 CACHED
+
+#18 [ 6/29] WORKDIR /opt/liboqs
+#18 CACHED
+
+#19 [20/29] RUN apt-get update && apt-get install -y     linux-perf     python3     python3-pip     build-essential iproute2     libtool automake autoconf cmake ninja-build     dnsutils tcpdump make openssl libssl-dev     git wget libpcre3 libpcre3-dev curl bc
+#19 CACHED
+
+#20 [21/29] RUN git clone https://github.com/brendangregg/FlameGraph.git /opt/FlameGraph &&     ln -sf /opt/FlameGraph/flamegraph.pl /usr/local/bin/flamegraph.pl &&     ln -sf /opt/FlameGraph/stackcollapse-perf.pl /usr/local/bin/stackcollapse-perf.pl &&     chmod +x /usr/local/bin/flamegraph.pl &&     chmod +x /usr/local/bin/stackcollapse-perf.pl
+#20 CACHED
+
+#21 [ 9/29] RUN rm -rf /opt/openssl-src &&     git clone https://github.com/tejeshwaanand/instrumented_openssl.git /opt/openssl-src
+#21 CACHED
+
+#22 [12/29] COPY patches/fix-benchmark-stderr.patch /tmp/
+#22 CACHED
+
+#23 [ 4/29] WORKDIR /opt
+#23 CACHED
+
+#24 [24/29] COPY measurement-openssl-server.sh /opt/
+#24 CACHED
+
+#25 [14/29] RUN find . -type f ( -name "*.c" -o -name "*.h" ) -exec sed -i '/fsimple/d' {} + &&     find . -type f ( -name "*.c" -o -name "*.h" ) -exec sed -i '/FSIMPLE/d' {} +
+#25 CACHED
+
+#26 [18/29] RUN cmake -DOPENSSL_ROOT_DIR=/opt/openssl           -DOPENSSL_CRYPTO_LIBRARY=/opt/openssl/lib/libcrypto.so           -DOQS_DIR=/opt/liboqs/install           -DCMAKE_PREFIX_PATH=/opt/liboqs/install           -DCMAKE_INSTALL_PREFIX=/opt/openssl .. &&     make -j$(nproc) && make install
+#26 CACHED
+
+#27 [ 5/29] RUN [ ! -d "liboqs/.git" ] && rm -rf liboqs &&     git clone --branch main https://github.com/open-quantum-safe/liboqs || true
+#27 CACHED
+
+#28 [15/29] RUN ./config shared --prefix=/opt/openssl --libdir=lib &&     make -j$(nproc) && make install
+#28 CACHED
+
+#29 [25/29] COPY measurement-wrapper-client.sh /opt/
+#29 CACHED
+
+#30 [ 8/29] RUN mkdir -p build && cd build &&     cmake -G Ninja -DOQS_DIST_BUILD=ON -DBUILD_SHARED_LIBS=ON     -DCMAKE_INSTALL_PREFIX=/opt/liboqs/install .. &&     ninja && ninja install
+#30 CACHED
+
+#31 [17/29] WORKDIR /opt/oqs-provider/build
+#31 CACHED
+
+#32 [11/29] RUN git pull origin main
+#32 CACHED
+
+#33 [29/29] RUN chmod +x /opt/*.sh
+#33 CACHED
+
+#34 exporting to image
+#34 exporting layers done
+#34 exporting manifest sha256:f779839818b4995766824ea8c3d7edd8e555281de78017049325881aef0782e1 done
+#34 exporting config sha256:fb730bdff24f43338e2e3b1ce1ac3612f6a4a041272a8136c2c6f90ac51f5e06 done
+#34 exporting attestation manifest sha256:add337ff30b9ae7342e59890fed29c92a3562e6d8d4e84aa0c52ddfa252eb49f done
+#34 exporting manifest list sha256:3486961d073ff7adce50336ad228ca0dedb6e208ec3665bf7a4ec83bf48d1116 done
+#34 naming to docker.io/library/code_client:latest done
+#34 unpacking to docker.io/library/code_client:latest done
+#34 DONE 0.0s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 5.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:bullseye
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [ 1/29] FROM docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6
+#4 resolve docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 371B done
+#5 DONE 0.0s
+
+#6 [17/29] WORKDIR /opt/oqs-provider/build
+#6 CACHED
+
+#7 [ 7/29] RUN git checkout 94b421ebb82405c843dba4e9aa521a56ee5a333d
+#7 CACHED
+
+#8 [ 6/29] WORKDIR /opt/liboqs
+#8 CACHED
+
+#9 [23/29] COPY measurement-openssl-client.sh /opt/
+#9 CACHED
+
+#10 [19/29] RUN echo "openssl_conf = openssl_init" > /opt/openssl/ssl/openssl-oqs.cnf &&     echo "" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "[openssl_init]" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "providers = provider_sect" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "[provider_sect]" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "default = default_sect" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "oqsprovider = oqs_sect" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "[default_sect]" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "activate = 1" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "[oqs_sect]" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "module = /opt/openssl/lib/ossl-modules/oqsprovider.so" >> /opt/openssl/ssl/openssl-oqs.cnf &&     echo "activate = 1" >> /opt/openssl/ssl/openssl-oqs.cnf
+#10 CACHED
+
+#11 [ 8/29] RUN mkdir -p build && cd build &&     cmake -G Ninja -DOQS_DIST_BUILD=ON -DBUILD_SHARED_LIBS=ON     -DCMAKE_INSTALL_PREFIX=/opt/liboqs/install .. &&     ninja && ninja install
+#11 CACHED
+
+#12 [11/29] RUN git pull origin main
+#12 CACHED
+
+#13 [18/29] RUN cmake -DOPENSSL_ROOT_DIR=/opt/openssl           -DOPENSSL_CRYPTO_LIBRARY=/opt/openssl/lib/libcrypto.so           -DOQS_DIR=/opt/liboqs/install           -DCMAKE_PREFIX_PATH=/opt/liboqs/install           -DCMAKE_INSTALL_PREFIX=/opt/openssl .. &&     make -j$(nproc) && make install
+#13 CACHED
+
+#14 [10/29] WORKDIR /opt/openssl-src
+#14 CACHED
+
+#15 [21/29] RUN git clone https://github.com/brendangregg/FlameGraph.git /opt/FlameGraph &&     ln -sf /opt/FlameGraph/flamegraph.pl /usr/local/bin/flamegraph.pl &&     ln -sf /opt/FlameGraph/stackcollapse-perf.pl /usr/local/bin/stackcollapse-perf.pl &&     chmod +x /usr/local/bin/flamegraph.pl &&     chmod +x /usr/local/bin/stackcollapse-perf.pl
+#15 CACHED
+
+#16 [16/29] RUN git clone https://github.com/open-quantum-safe/oqs-provider /opt/oqs-provider &&     mkdir -p /opt/oqs-provider/build
+#16 CACHED
+
+#17 [ 4/29] WORKDIR /opt
+#17 CACHED
+
+#18 [12/29] COPY patches/fix-benchmark-stderr.patch /tmp/
+#18 CACHED
+
+#19 [14/29] RUN find . -type f ( -name "*.c" -o -name "*.h" ) -exec sed -i '/fsimple/d' {} + &&     find . -type f ( -name "*.c" -o -name "*.h" ) -exec sed -i '/FSIMPLE/d' {} +
+#19 CACHED
+
+#20 [ 9/29] RUN rm -rf /opt/openssl-src &&     git clone https://github.com/tejeshwaanand/instrumented_openssl.git /opt/openssl-src
+#20 CACHED
+
+#21 [27/29] COPY setup_cpu_performance.sh /opt/
+#21 CACHED
+
+#22 [15/29] RUN ./config shared --prefix=/opt/openssl --libdir=lib &&     make -j$(nproc) && make install
+#22 CACHED
+
+#23 [13/29] RUN git apply /tmp/fix-benchmark-stderr.patch
+#23 CACHED
+
+#24 [ 3/29] RUN mkdir -p /opt/openssl /opt/openssl-src /opt/liboqs/install /opt
+#24 CACHED
+
+#25 [20/29] RUN apt-get update && apt-get install -y     linux-perf     python3     python3-pip     build-essential iproute2     libtool automake autoconf cmake ninja-build     dnsutils tcpdump make openssl libssl-dev     git wget libpcre3 libpcre3-dev curl bc
+#25 CACHED
+
+#26 [22/29] WORKDIR /opt
+#26 CACHED
+
+#27 [26/29] COPY measurement-wrapper-server.sh /opt/
+#27 CACHED
+
+#28 [25/29] COPY measurement-wrapper-client.sh /opt/
+#28 CACHED
+
+#29 [24/29] COPY measurement-openssl-server.sh /opt/
+#29 CACHED
+
+#30 [28/29] COPY parse_openssl_benchmarks.py /opt/
+#30 CACHED
+
+#31 [ 5/29] RUN [ ! -d "liboqs/.git" ] && rm -rf liboqs &&     git clone --branch main https://github.com/open-quantum-safe/liboqs || true
+#31 CACHED
+
+#32 [ 2/29] RUN apt-get update && apt-get upgrade -y &&     apt-get install -y build-essential cmake ninja-build git curl     libtool automake autoconf iproute2 tcpdump wget libssl-dev
+#32 CACHED
+
+#33 [29/29] RUN chmod +x /opt/*.sh
+#33 CACHED
+
+#34 exporting to image
+#34 exporting layers done
+#34 exporting manifest sha256:f779839818b4995766824ea8c3d7edd8e555281de78017049325881aef0782e1 done
+#34 exporting config sha256:fb730bdff24f43338e2e3b1ce1ac3612f6a4a041272a8136c2c6f90ac51f5e06 done
+#34 exporting attestation manifest sha256:249b7737b58995ab3b8e1b482557e395a5da9e0e3ad4f7bcc9a33b07ed7744c2 done
+#34 exporting manifest list sha256:48be7c3697cf331a25eb38c6bdad61951df606a20cecff9529f06391caa2d47e
+#34 exporting manifest list sha256:48be7c3697cf331a25eb38c6bdad61951df606a20cecff9529f06391caa2d47e done
+#34 naming to docker.io/library/code_server:latest done
+#34 unpacking to docker.io/library/code_server:latest done
+#34 DONE 0.1s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 218B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:bullseye
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 28B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6
+#5 resolve docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6 done
+#5 DONE 0.0s
+
+#6 [5/6] WORKDIR /opt
+#6 CACHED
+
+#7 [2/6] RUN apt-get update && apt-get upgrade -y
+#7 CACHED
+
+#8 [3/6] RUN apt-get install -y zstd
+#8 CACHED
+
+#9 [4/6] RUN mkdir -p /opt
+#9 CACHED
+
+#10 [6/6] COPY run.sh /opt/
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:72bc4b449d161d4a51d1ba2f83412538069c3f51489dee40505951f706918bc6 done
+#11 exporting config sha256:28aa656739313b4324f9c877f1418ebce9ee8e820e4e65af69d1bf8206dde604 done
+#11 exporting attestation manifest sha256:83aac0dd414e92fbf20d3a6aca345759d97b2038035878dfc2ed4a96a1411606 done
+#11 exporting manifest list sha256:daaa07ce6faa2462f1d99a309e4b6ef51da753154b4ec9c1dfd5ea00324797b3 done
+#11 naming to docker.io/library/code_post-processor:latest done
+#11 unpacking to docker.io/library/code_post-processor:latest done
+#11 DONE 0.0s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - LegacyKeyValueFormat: "ENV key=value" should be used instead of legacy "ENV key value" format (line 3)
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 516B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:bullseye
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 2.07kB done
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6
+#5 resolve docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6 done
+#5 DONE 0.0s
+
+#6 [6/9] WORKDIR /opt
+#6 CACHED
+
+#7 [7/9] COPY client/dbscripts /opt/dbscripts/
+#7 CACHED
+
+#8 [8/9] COPY evaluator/evaluate.sh /opt/
+#8 CACHED
+
+#9 [2/9] RUN apt-get update && apt-get upgrade -y
+#9 CACHED
+
+#10 [3/9] RUN apt-get install -y python3 zstd parallel postgresql postgresql-client git     python3-pip python3-click python3-yaml python3-pandas linux-perf
+#10 CACHED
+
+#11 [5/9] RUN mkdir -p /opt
+#11 CACHED
+
+#12 [4/9] RUN pip3 install pypacker==5.4  netifaces==0.11.0
+#12 CACHED
+
+#13 [9/9] COPY evaluator/csvgenerator_client.py /opt/
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:64ca1f28c0251e54b9aef92ab1f5cc82950f2f10f1d3f8b9f69ec545b89bad04 done
+#14 exporting config sha256:2de5f14b0f2c7bdf6939fd613f4e62d51b5dcffa90eef6083ae1832593d3d020 done
+#14 exporting attestation manifest sha256:a7129fa2647ae4b89be08f0bf6925aab51127faf438b7893d0853777ad07b6eb done
+#14 exporting manifest list sha256:ef86a086cf99db4fb75dc194f1fa57f4ad9bfba0492dd0019ff08ca6208b6bb2 done
+#14 naming to docker.io/library/code_pre-analyzer:latest done
+#14 unpacking to docker.io/library/code_pre-analyzer:latest done
+#14 DONE 0.0s
+
+ [33m2 warnings found (use docker --debug to expand):
+[0m - LegacyKeyValueFormat: "ENV key=value" should be used instead of legacy "ENV key value" format (line 3)
+ - JSONArgsRecommended: JSON arguments recommended for ENTRYPOINT to prevent unintended behavior related to OS signals (line 19)
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 336B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:bullseye
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 238B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6
+#5 resolve docker.io/library/debian:bullseye@sha256:ee239c601913c0d3962208299eef70dcffcb7aac1787f7a02f6d3e2b518755e6 done
+#5 DONE 0.0s
+
+#6 [3/6] RUN apt-get install -y python3     python3-pip python3-click python3-pandas python3-seaborn python3-numpy python3-matplotlib
+#6 CACHED
+
+#7 [4/6] WORKDIR /opt
+#7 CACHED
+
+#8 [2/6] RUN apt-get update && apt-get upgrade -y
+#8 CACHED
+
+#9 [5/6] COPY *.py /opt/
+#9 CACHED
+
+#10 [6/6] COPY run.sh /opt/
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:0a998b69956ab5f54abb10153cd5d47cbef300eba11f23efebee2af51aee7fd5 done
+#11 exporting config sha256:c2888731e74e330ddc0317d8eb22aa40586d55b4e0262a719fa5fa254547f046 done
+#11 exporting attestation manifest sha256:cb62bb6ba1f76a62e1812bfe3e89e5b9ba6c59b689d81e4930264ca143f1b5ae done
+#11 exporting manifest list sha256:2a71a43ccfd4c7612a23862687275fe49ed4eb1ef1ddabf80bb77b0e69232719 done
+#11 naming to docker.io/library/code_final-analyzer:latest done
+#11 unpacking to docker.io/library/code_final-analyzer:latest done
+#11 DONE 0.0s
+
+ [33m2 warnings found (use docker --debug to expand):
+[0m - LegacyKeyValueFormat: "ENV key=value" should be used instead of legacy "ENV key value" format (line 3)
+ - JSONArgsRecommended: JSON arguments recommended for ENTRYPOINT to prevent unintended behavior related to OS signals (line 13)
+The EXPERIMENT variable is not set. Defaulting to a blank string.
+The DEVIATION_ANALYSIS variable is not set. Defaulting to a blank string.
+Creating network "code_custom_net" with driver "bridge"
+Creating volume "code_cert-data" with default driver
+Creating code_server_1 ... 
+Creating code_server_1 ... done
+Starting client container...
+Client container exited with code: 0
+Parsing server benchmark data...
+✓ Wrote 2 benchmark entries to /home/vishwas/Documents/22-Nov/ebpf_x25519_1ms_20251205_162142/exp_results_20251205_162142/single-x25519-rsa/server/benchmarks/server_crypto_bench_run000.json
+Skipping post-processor (pcap files already saved)...
+Stopping containers for run 000...
+code_server_1
+Cleanup complete for run 000
+INFO:root:⏸️  Waiting 3 seconds for system stabilization...
+INFO:root:Running experiment 2/5: KEM=x25519, SIG=rsa
+Subsequent run - quick cleanup only...
+Skipping marker file cleanup (server will ignore stale files)
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+Using existing docker images (skipping rebuild for speed)...
+The EXPERIMENT variable is not set. Defaulting to a blank string.
+The DEVIATION_ANALYSIS variable is not set. Defaulting to a blank string.
+Creating code_server_1 ... 
+Creating code_server_1 ... done
+Starting client container...
+Client container exited with code: 0
+Parsing server benchmark data...
+✓ Wrote 2 benchmark entries to /home/vishwas/Documents/22-Nov/ebpf_x25519_1ms_20251205_162142/exp_results_20251205_162142/single-x25519-rsa/server/benchmarks/server_crypto_bench_run001.json
+Skipping post-processor (pcap files already saved)...
+Stopping containers for run 001...
+code_server_1
+Cleanup complete for run 001
+INFO:root:⏸️  Waiting 3 seconds for system stabilization...
+INFO:root:Running experiment 3/5: KEM=x25519, SIG=rsa
+Subsequent run - quick cleanup only...
+Skipping marker file cleanup (server will ignore stale files)
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+Using existing docker images (skipping rebuild for speed)...
+The EXPERIMENT variable is not set. Defaulting to a blank string.
+The DEVIATION_ANALYSIS variable is not set. Defaulting to a blank string.
+Creating code_server_1 ... 
+Creating code_server_1 ... done
+Starting client container...
+Client container exited with code: 0
+Parsing server benchmark data...
+✓ Wrote 2 benchmark entries to /home/vishwas/Documents/22-Nov/ebpf_x25519_1ms_20251205_162142/exp_results_20251205_162142/single-x25519-rsa/server/benchmarks/server_crypto_bench_run002.json
+Skipping post-processor (pcap files already saved)...
+Stopping containers for run 002...
+code_server_1
+Cleanup complete for run 002
+INFO:root:⏸️  Waiting 3 seconds for system stabilization...
+INFO:root:Running experiment 4/5: KEM=x25519, SIG=rsa
+Subsequent run - quick cleanup only...
+Skipping marker file cleanup (server will ignore stale files)
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+Using existing docker images (skipping rebuild for speed)...
+The EXPERIMENT variable is not set. Defaulting to a blank string.
+The DEVIATION_ANALYSIS variable is not set. Defaulting to a blank string.
+Creating code_server_1 ... 
+Creating code_server_1 ... done
+Starting client container...
+Client container exited with code: 0
+Parsing server benchmark data...
+✓ Wrote 2 benchmark entries to /home/vishwas/Documents/22-Nov/ebpf_x25519_1ms_20251205_162142/exp_results_20251205_162142/single-x25519-rsa/server/benchmarks/server_crypto_bench_run003.json
+Skipping post-processor (pcap files already saved)...
+Stopping containers for run 003...
+code_server_1
+Cleanup complete for run 003
+INFO:root:⏸️  Waiting 3 seconds for system stabilization...
+INFO:root:Running experiment 5/5: KEM=x25519, SIG=rsa
+Subsequent run - quick cleanup only...
+Skipping marker file cleanup (server will ignore stale files)
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+Using existing docker images (skipping rebuild for speed)...
+The EXPERIMENT variable is not set. Defaulting to a blank string.
+The DEVIATION_ANALYSIS variable is not set. Defaulting to a blank string.
+Creating code_server_1 ... 
+Creating code_server_1 ... done
+Starting client container...
+Client container exited with code: 0
+Parsing server benchmark data...
+✓ Wrote 2 benchmark entries to /home/vishwas/Documents/22-Nov/ebpf_x25519_1ms_20251205_162142/exp_results_20251205_162142/single-x25519-rsa/server/benchmarks/server_crypto_bench_run004.json
+Skipping post-processor (pcap files already saved)...
+Stopping containers for run 004...
+code_server_1
+Cleanup complete for run 004
+INFO:root:📊 Parsing results and generating CSV...
+INFO:root:📊 Retransmission & Time calculation:
+INFO:root:   TLS Handshake: 4423 bytes -> 4 packets (MTU=1500)
+INFO:root:   Network conditions: 0.0% loss, 1.0ms delay (RTT=2.0ms)
+INFO:root:   RTO (Retransmission Timeout): 200.00ms (SRTT=2.0 + 4*RTTVAR=4.0)
+INFO:root:   Expected retransmissions: 0.00 packets
+INFO:root:   Probability of needing retransmission: 0.0%
+INFO:root:   Network bytes: 4423 -> 4423 (factor=1.0000x)
+INFO:root:   Time: base=2.0ms + overhead=0.0ms = 2.0ms
+INFO:root:📊 Retransmission & Time calculation:
+INFO:root:   TLS Handshake: 4423 bytes -> 4 packets (MTU=1500)
+INFO:root:   Network conditions: 0.0% loss, 1.0ms delay (RTT=2.0ms)
+INFO:root:   RTO (Retransmission Timeout): 200.00ms (SRTT=2.0 + 4*RTTVAR=4.0)
+INFO:root:   Expected retransmissions: 0.00 packets
+INFO:root:   Probability of needing retransmission: 0.0%
+INFO:root:   Network bytes: 4423 -> 4423 (factor=1.0000x)
+INFO:root:   Time: base=2.0ms + overhead=0.0ms = 2.0ms
+INFO:root:📊 Retransmission & Time calculation:
+INFO:root:   TLS Handshake: 4423 bytes -> 4 packets (MTU=1500)
+INFO:root:   Network conditions: 0.0% loss, 1.0ms delay (RTT=2.0ms)
+INFO:root:   RTO (Retransmission Timeout): 200.00ms (SRTT=2.0 + 4*RTTVAR=4.0)
+INFO:root:   Expected retransmissions: 0.00 packets
+INFO:root:   Probability of needing retransmission: 0.0%
+INFO:root:   Network bytes: 4423 -> 4423 (factor=1.0000x)
+INFO:root:   Time: base=2.0ms + overhead=0.0ms = 2.0ms
+INFO:root:📊 Retransmission & Time calculation:
+INFO:root:   TLS Handshake: 4423 bytes -> 4 packets (MTU=1500)
+INFO:root:   Network conditions: 0.0% loss, 1.0ms delay (RTT=2.0ms)
+INFO:root:   RTO (Retransmission Timeout): 200.00ms (SRTT=2.0 + 4*RTTVAR=4.0)
+INFO:root:   Expected retransmissions: 0.00 packets
+INFO:root:   Probability of needing retransmission: 0.0%
+INFO:root:   Network bytes: 4423 -> 4423 (factor=1.0000x)
+INFO:root:   Time: base=2.0ms + overhead=0.0ms = 2.0ms
+INFO:root:📊 Retransmission & Time calculation:
+INFO:root:   TLS Handshake: 4423 bytes -> 4 packets (MTU=1500)
+INFO:root:   Network conditions: 0.0% loss, 1.0ms delay (RTT=2.0ms)
+INFO:root:   RTO (Retransmission Timeout): 200.00ms (SRTT=2.0 + 4*RTTVAR=4.0)
+INFO:root:   Expected retransmissions: 0.00 packets
+INFO:root:   Probability of needing retransmission: 0.0%
+INFO:root:   Network bytes: 4423 -> 4423 (factor=1.0000x)
+INFO:root:   Time: base=2.0ms + overhead=0.0ms = 2.0ms
+INFO:root:✅ CSV exported: /home/vishwas/Documents/22-Nov/ebpf_x25519_1ms_20251205_162142/exp_results_20251205_162142/single-x25519-rsa/x25519_rsa_results.csv
+INFO:root:✅ Single combination experiment complete: 5/5 runs exported to CSV

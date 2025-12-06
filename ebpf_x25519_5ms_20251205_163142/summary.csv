@@ -1,0 +1,7 @@
+run,connections,energy_total_uJ,energy_per_conn_uJ,time_per_conn_us,tcp_sendmsg_count,tcp_sendmsg_total_ns,tcp_recvmsg_count,tcp_recvmsg_total_ns,tcp_connect_count,tcp_close_count,netem_enqueue_count,netem_dequeue_count,schedule_count
+0,1015,2316655009,2282418,53430.607,0,0,0,0,0,0,0,0,0
+1,1002,2290996023,2286423,53459.004,0,0,0,0,0,0,0,0,0
+2,1004,2284442742,2275341,53424.281,0,0,0,0,0,0,0,0,0
+3,1002,2285925616,2281362,53425.790,0,0,0,0,0,0,0,0,0
+4,1001,2284934170,2282651,53487.132,0,0,0,0,0,0,0,0,0
+EBPF_AGGREGATE,0,0,0,0,51508,586840147,187985,134958290898,5847,11200,134370,519800,0
